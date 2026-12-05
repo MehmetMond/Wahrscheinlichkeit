@@ -116,8 +116,8 @@
       { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A, aber nicht B", r: function (x, y) { return x && !y; } },
       { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B, aber nicht A", r: function (x, y) { return y && !x; } },
       { id: "sym", html: "A △ B", t: "A \\triangle B", w: "entweder A oder B, aber nicht beide", r: function (x, y) { return x !== y; } },
-      { id: "na", html: "nicht A", t: "\\overline{A}", w: "nicht A", r: function (x) { return !x; } },
-      { id: "nb", html: "nicht B", t: "\\overline{B}", w: "nicht B", r: function (x, y) { return !y; } }
+      { id: "na", html: '<span class="ovl">A</span> (nicht A)', t: "\\overline{A}", w: "nicht A", r: function (x) { return !x; } },
+      { id: "nb", html: '<span class="ovl">B</span> (nicht B)', t: "\\overline{B}", w: "nicht B", r: function (x, y) { return !y; } }
     ];
     var st = { a: "gerade", b: "klein", op: "and" };
     var find = function (arr, id) { return arr.filter(function (x) { return x.id === id; })[0]; };
@@ -184,11 +184,14 @@
 
     function plan() {
       var OM = ex.om, coll = [], have = {};
-      var add = function (s, name, list) {
+      /* n: Beschriftung auf dem Kasten (HTML), sn: kurzes Zeichen für Vereinigungen, z. B. A oder Ā */
+      var add = function (s, name, list, sn) {
         var kk = key(s); if (have[kk]) return false;
-        have[kk] = true; var o = { s: s.slice().sort(function (a, b) { return a - b; }), n: name, step: steps.length };
+        have[kk] = true; var o = { s: s.slice().sort(function (a, b) { return a - b; }), n: name, sn: sn === undefined ? name : sn, step: steps.length };
         coll.push(o); if (list) list.push(o); return true;
       };
+      var ov = function (x) { return '<span class="ovl">' + x + "</span>"; };
+      var simple = function (o) { return o.sn && o.sn.indexOf("<") < 0 && o.n !== "Ω"; };
       var comp = function (s) { return OM.filter(function (x) { return s.indexOf(x) < 0; }); };
       var uni = function (a, b) { return OM.filter(function (x) { return a.indexOf(x) >= 0 || b.indexOf(x) >= 0; }); };
       steps = [];
@@ -201,8 +204,11 @@
       // Schritt 3: Komplemente
       l = []; var parts = [];
       coll.slice().forEach(function (o) {
-        var c = comp(o.s), nm = o.n === "Ω" ? "leere Menge" : (o.n ? "nicht " + o.n : "");
-        if (add(c, nm, l)) parts.push((o.n === "Ω" ? "nicht Ω" : "nicht " + (o.n || plainSet(o.s))) + " = " + showSet(c));
+        var c = comp(o.s);
+        var nm = o.n === "Ω" ? "leere Menge" : (simple(o) ? ov(o.sn) + " (nicht " + o.sn + ")" : "");
+        var sn = simple(o) ? ov(o.sn) : "";
+        var lhs = o.n === "Ω" ? ov("Ω") : (simple(o) ? ov(o.sn) + " (nicht " + o.sn + ")" : "Das Komplement von " + plainSet(o.s));
+        if (add(c, nm, l, sn)) parts.push(lhs + " = " + showSet(c));
       });
       steps.push({ added: l, text: parts.length ? parts.join(", ") + "." : "Alle Komplemente sind schon da." });
       // Schritt 4: Vereinigungen
@@ -210,8 +216,8 @@
       var snap = coll.slice();
       snap.forEach(function (a, i) {
         snap.slice(i + 1).forEach(function (b) {
-          var u = uni(a.s, b.s), nm = a.n && b.n && a.n.indexOf("∪") < 0 && b.n.indexOf("∪") < 0 && a.n !== "leere Menge" && b.n !== "leere Menge" ? a.n + " ∪ " + b.n : "";
-          if (add(u, nm, l)) parts.push(plainSet(a.s) + " ∪ " + plainSet(b.s) + " = " + plainSet(u) + " ist neu");
+          var u = uni(a.s, b.s), nm = a.sn && b.sn && a.n !== "Ω" && b.n !== "Ω" ? a.sn + " ∪ " + b.sn : "";
+          if (add(u, nm, l, "")) parts.push(plainSet(a.s) + " ∪ " + plainSet(b.s) + " = " + plainSet(u) + " ist neu");
         });
       });
       steps.push({ added: l, text: parts.length ? parts.join(", ") + ". Alle anderen Vereinigungen gibt es schon." : "Keine Vereinigung bringt etwas Neues. Alle gibt es schon." });
@@ -219,7 +225,7 @@
       var fresh = l; l = []; parts = [];
       fresh.forEach(function (o) {
         var c = comp(o.s);
-        if (add(c, "", l)) parts.push("Das Komplement von " + plainSet(o.s) + " ist " + showSet(c) + ". Neu!");
+        if (add(c, "", l, "")) parts.push("Das Komplement von " + plainSet(o.s) + " ist " + showSet(c) + ". Neu!");
       });
       steps.push({ added: l, text: parts.length ? parts.join(" ") : "Alle Komplemente sind schon da. Nichts Neues." });
       // Schritt 6: Probe

@@ -142,3 +142,5 @@ details.more[open] summary { margin-bottom: 0.5rem; }
 .sg-result.fade-in { animation: fadein 300ms ease; }
 .set-chip.no-anim { animation: none; }
 .cell.b4 { border-color: var(--c-mean); background: var(--c-mean-soft); color: var(--c-mean-ink); }
+
+.ovl { text-decoration: overline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
