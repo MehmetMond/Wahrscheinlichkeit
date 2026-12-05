@@ -1,0 +1,346 @@
+/* Wahrscheinlichkeit: Vorwissen – Seitenlogik (Theme, Menü, Formeln, Widgets, Quiz) */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- Formeln ---------- */
+  function tex(el, src, display) {
+    if (window.katex) {
+      try { window.katex.render(src, el, { displayMode: !!display, throwOnError: false }); return; } catch (e) {}
+    }
+    el.textContent = src; el.classList.add("tex-fallback");
+  }
+  function renderAll(root) {
+    $$("[data-tex]", root).forEach(function (el) { tex(el, el.getAttribute("data-tex"), el.hasAttribute("data-display")); });
+  }
+
+  /* ---------- Toast ---------- */
+  var toastT;
+  function toast(msg) {
+    var t = $("#toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- Theme ---------- */
+  function initTheme() {
+    var btn = $("#theme-btn"); if (!btn) return;
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    function current() { return document.documentElement.getAttribute("data-theme") || (mq.matches ? "dark" : "light"); }
+    function sync() {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      btn.setAttribute("aria-label", dark ? "Helles Design einschalten" : "Dunkles Design einschalten");
+    }
+    btn.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      store.set("wkeit:theme", next); sync();
+    });
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    sync();
+  }
+
+  /* ---------- Menü und Inhaltsverzeichnis ---------- */
+  function initToc() {
+    var btn = $("#menu-btn"), toc = $("#toc");
+    if (btn && toc) {
+      btn.addEventListener("click", function () {
+        var open = toc.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      $$("a", toc).forEach(function (a) {
+        a.addEventListener("click", function () { toc.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
+      });
+    }
+    var links = {};
+    $$(".toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    if (!("IntersectionObserver" in window)) return;
+    var tocObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var a = links[en.target.id]; if (!a) return;
+        $$(".toc a.is-current").forEach(function (x) { x.classList.remove("is-current"); });
+        a.classList.add("is-current");
+      });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    $$("main .chapter").forEach(function (s) { tocObs.observe(s); });
+  }
+
+  /* ---------- Hilfen für Mengen ---------- */
+  function setStr(arr) { return arr.length ? "\\{" + arr.join(", ") + "\\}" : "\\emptyset"; }
+  function plainSet(arr) { return arr.length ? "{" + arr.join(", ") + "}" : "∅"; }
+  function key(arr) { return arr.slice().sort(function (a, b) { return a - b; }).join(","); }
+
+  function seg(el, items, cur, onPick) {
+    el.innerHTML = items.map(function (it) {
+      return '<button type="button" data-v="' + it.id + '" aria-pressed="' + (it.id === cur ? "true" : "false") + '">' + it.html + "</button>";
+    }).join("");
+    $$("button", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        $$("button", el).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        onPick(b.getAttribute("data-v"));
+      });
+    });
+  }
+
+  /* ---------- Mengen-Labor ---------- */
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function dieHtml(n, cls) {
+    var cells = "";
+    for (var i = 0; i < 9; i++) cells += PIPS[n].indexOf(i) >= 0 ? '<span class="pip"></span>' : "<span></span>";
+    return '<span class="die ' + cls + '" role="img" aria-label="Würfel ' + n + '">' + cells + "</span>";
+  }
+  function initLab() {
+    var box = $("#lab"); if (!box) return;
+    var OM = [1, 2, 3, 4, 5, 6];
+    var EV = [
+      { id: "gerade", html: "gerade", s: [2, 4, 6] },
+      { id: "ungerade", html: "ungerade", s: [1, 3, 5] },
+      { id: "klein", html: "höchstens 3", s: [1, 2, 3] },
+      { id: "gross", html: "mindestens 5", s: [5, 6] },
+      { id: "sechs", html: "eine 6", s: [6] }
+    ];
+    var inn = function (s, x) { return s.indexOf(x) >= 0; };
+    var OPS = [
+      { id: "A", html: "A", t: "A", w: "A tritt ein", f: function (a) { return a; } },
+      { id: "B", html: "B", t: "B", w: "B tritt ein", f: function (a, b) { return b; } },
+      { id: "or", html: "A ∪ B", t: "A \\cup B", w: "A oder B (oder beide)", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) || inn(b, x); }); } },
+      { id: "and", html: "A ∩ B", t: "A \\cap B", w: "A und B gleichzeitig", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && inn(b, x); }); } },
+      { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A, aber nicht B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && !inn(b, x); }); } },
+      { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B, aber nicht A", f: function (a, b) { return OM.filter(function (x) { return inn(b, x) && !inn(a, x); }); } },
+      { id: "na", html: "nicht A", t: "\\overline{A}", w: "nicht A", f: function (a) { return OM.filter(function (x) { return !inn(a, x); }); } },
+      { id: "nb", html: "nicht B", t: "\\overline{B}", w: "nicht B", f: function (a, b) { return OM.filter(function (x) { return !inn(b, x); }); } }
+    ];
+    var st = { a: "gerade", b: "klein", op: "and" };
+    var find = function (arr, id) { return arr.filter(function (x) { return x.id === id; })[0]; };
+    function draw() {
+      var A = find(EV, st.a).s, B = find(EV, st.b).s, op = find(OPS, st.op), R = op.f(A, B);
+      $("#lab-dice").innerHTML = OM.map(function (n) {
+        var marks = (inn(A, n) ? '<span class="mk mk-a">A</span>' : "") + (inn(B, n) ? '<span class="mk mk-b">B</span>' : "");
+        return '<span class="die-wrap">' + dieHtml(n, inn(R, n) ? "is-res" : "is-out") + '<span class="marks">' + marks + "</span></span>";
+      }).join("");
+      var lr = $("#lab-res");
+      lr.innerHTML = "<span></span><span></span><span></span>";
+      var sp = $$("span", lr);
+      tex(sp[0], "A = " + setStr(A), false);
+      tex(sp[1], "B = " + setStr(B), false);
+      tex(sp[2], op.t + " = " + setStr(R), false);
+      var w = "<b>" + op.w + ":</b> " + R.length + " von 6 Ergebnissen";
+      w += R.length ? ", also P = " + R.length + "/6 (Laplace, B01-probspace, Folie 37)." : ". Das ist das unmögliche Ereignis, P = 0.";
+      if (st.op === "and" && !R.length) w += " A und B sind <b>disjunkt</b>.";
+      if (st.op === "na" || st.op === "nb") w += " Probe: zusammen mit " + (st.op === "na" ? "A" : "B") + " ergibt das ganz Ω.";
+      $("#lab-words").innerHTML = w;
+    }
+    seg($("#lab-a"), EV, st.a, function (v) { st.a = v; draw(); });
+    seg($("#lab-b"), EV, st.b, function (v) { st.b = v; draw(); });
+    seg($("#lab-op"), OPS, st.op, function (v) { st.op = v; draw(); });
+    draw();
+  }
+
+  /* ---------- σ-Algebra Schritt für Schritt ---------- */
+  function initBuilder() {
+    var box = $("#builder"); if (!box) return;
+    var LBL = { "1,2,3": "A", "3": "B", "1,2,3,4,5": "Ω", "4,5": "nicht A", "1,2,4,5": "nicht B", "": "", "3,4,5": "B ∪ nicht A", "1,2": "A \\ B" };
+    var ST = [
+      { t: "Vorgegeben sind A = {1, 2, 3} und B = {3}.", add: [[1, 2, 3], [3]] },
+      { t: "Regel 1: Ω = {1, 2, 3, 4, 5} muss drin sein.", add: [[1, 2, 3, 4, 5]] },
+      { t: "Regel 2: Zu jedem Ereignis das Komplement. Nicht A = {4, 5}, nicht B = {1, 2, 4, 5}, nicht Ω = ∅.", add: [[4, 5], [1, 2, 4, 5], []] },
+      { t: "Regel 3: Vereinigungen bilden. {3} ∪ {4, 5} = {3, 4, 5} ist neu.", add: [[3, 4, 5]] },
+      { t: "Regel 2 noch einmal: Das Komplement von {3, 4, 5} ist {1, 2}. Auch neu.", add: [[1, 2]] },
+      { t: "Probe: Alle weiteren Vereinigungen und Komplemente sind schon da. Fertig, das ist die kleinste σ-Algebra!", add: [] }
+    ];
+    var i = 0;
+    function draw() {
+      $("#b-steps").innerHTML = ST.slice(0, i + 1).map(function (s, j) {
+        return '<li class="' + (j < i ? "is-done" : "is-active") + '"><div>' + s.t + "</div></li>";
+      }).join("");
+      var all = [];
+      ST.slice(0, i + 1).forEach(function (s, j) { s.add.forEach(function (x) { all.push({ s: x, isNew: j === i }); }); });
+      all.sort(function (p, q) { return p.s.length - q.s.length || key(p.s).localeCompare(key(q.s)); });
+      $("#b-sets").innerHTML = all.map(function (o) {
+        var l = LBL[key(o.s)];
+        return '<span class="set-chip' + (o.isNew ? " is-new" : "") + '">' + plainSet(o.s) + (l ? "<small>" + l + "</small>" : "") + "</span>";
+      }).join("");
+      $("#b-count").textContent = all.length + (all.length === 1 ? " Ereignis" : " Ereignisse");
+      $("#b-blocks").hidden = i !== ST.length - 1;
+      $("#b-back").disabled = i === 0;
+      $("#b-next").disabled = i === ST.length - 1;
+      if (i === ST.length - 1) toast("8 Ereignisse, fertig! Yippie!");
+    }
+    $("#b-next").addEventListener("click", function () { if (i < ST.length - 1) { i++; draw(); } });
+    $("#b-back").addEventListener("click", function () { if (i > 0) { i--; draw(); } });
+    $("#b-reset").addEventListener("click", function () { i = 0; draw(); });
+    draw();
+  }
+
+  /* ---------- Übung: Ereignisse anklicken ---------- */
+  function initPick() {
+    var grid = $("#pick-grid"); if (!grid) return;
+    var SUBS = [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]];
+    var RIGHT = ["", "1", "2,3", "1,2,3"];
+    var sel = {};
+    function draw() {
+      grid.innerHTML = SUBS.map(function (s) {
+        var k = key(s);
+        return '<button type="button" class="chip" data-k="' + k + '" aria-pressed="' + (sel[k] ? "true" : "false") + '">' + plainSet(s) + "</button>";
+      }).join("");
+      $$("button", grid).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-k"); sel[k] = !sel[k];
+          b.setAttribute("aria-pressed", sel[k] ? "true" : "false"); $("#pick-fb").textContent = ""; $("#pick-fb").className = "feedback";
+        });
+      });
+    }
+    $("#pick-check").addEventListener("click", function () {
+      var chosen = Object.keys(sel).filter(function (k) { return sel[k]; });
+      var miss = RIGHT.filter(function (k) { return chosen.indexOf(k) < 0; });
+      var extra = chosen.filter(function (k) { return RIGHT.indexOf(k) < 0; });
+      var fb = $("#pick-fb");
+      if (!miss.length && !extra.length) {
+        fb.className = "feedback ok";
+        fb.textContent = "Richtig! {1} ist gegeben, Ω = {1, 2, 3} kommt aus Regel 1, die Komplemente {2, 3} und ∅ aus Regel 2. Mehr erzwingt keine Regel.";
+        toast("Richtig! Yippie!");
+      } else {
+        fb.className = "feedback miss";
+        var parts = [];
+        if (miss.length) parts.push(miss.length + (miss.length === 1 ? " Ereignis fehlt noch" : " Ereignisse fehlen noch") + " (denk an Regel 1 und 2)");
+        if (extra.length) parts.push(extra.length + (extra.length === 1 ? " ist zu viel" : " sind zu viel") + " (das erzwingt keine Regel)");
+        fb.textContent = parts.join(", ") + ".";
+      }
+    });
+    $("#pick-reset").addEventListener("click", function () { sel = {}; $("#pick-fb").textContent = ""; draw(); });
+    draw();
+  }
+
+  /* ---------- Kombinatorik-Rechner ---------- */
+  function fact(m) { var r = 1n; for (var j = 2n; j <= BigInt(m); j++) r *= j; return r; }
+  function initKalk() {
+    var box = $("#kalk"); if (!box) return;
+    var st = { wdh: "1", rf: "1" };
+    var EX = {
+      init: { wdh: "1", rf: "1", n: 26, k: 3, note: "Initialen aus drei Buchstaben: Buchstaben dürfen sich wiederholen, und GA ist nicht AG. Mit zwei Buchstaben kommen noch 26² = 676 dazu (Blatt 7, Aufgabe 31)." },
+      toto: { wdh: "1", rf: "1", n: 3, k: 11, note: "Fußballtoto: 11 Spiele, je Spiel 0, 1 oder 2 tippen (B02-combin, Folie 55)." },
+      pferd: { wdh: "0", rf: "1", n: 12, k: 5, note: "Pferderennen: die ersten 5 von 12 Pferden in der richtigen Reihenfolge (B02-combin, Folie 58)." },
+      lotto: { wdh: "0", rf: "0", n: 49, k: 6, note: "Lotto: 6 aus 49, keine Kugel doppelt, Reihenfolge egal (B02-combin, Folie 64)." },
+      klausur: { wdh: "0", rf: "0", n: 12, k: 6, note: "Welche 6 von 12 Aufgaben? Keine doppelt, Reihenfolge egal (Blatt 7, Aufgabe 32)." },
+      wuerfel: { wdh: "1", rf: "0", n: 6, k: 3, note: "Drei nicht unterscheidbare Würfel: Augenzahlen dürfen sich wiederholen, Reihenfolge egal (B02-combin, Folie 71)." }
+    };
+    var note = "";
+    function setSeg(id, v) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); }
+    function draw() {
+      var n = parseInt($("#k-n").value, 10), k = parseInt($("#k-k").value, 10);
+      $$("#k-four .cellk").forEach(function (c) { c.classList.toggle("is-on", c.getAttribute("data-c") === st.wdh + st.rf); });
+      var res = $("#k-res"), calc = $("#k-calc");
+      $("#k-note").textContent = note;
+      if (!(n >= 1 && n <= 200 && k >= 0 && k <= 200)) { res.textContent = "Bitte n zwischen 1 und 200 und k zwischen 0 und 200."; calc.textContent = ""; return; }
+      if (st.wdh === "0" && k > n) { res.textContent = "Ohne Wiederholung geht k ≤ n."; calc.textContent = ""; return; }
+      var r, t;
+      if (st.wdh === "1" && st.rf === "1") { r = BigInt(n) ** BigInt(k); t = n + "^{" + k + "}"; }
+      else if (st.wdh === "0" && st.rf === "1") { r = fact(n) / fact(n - k); t = "\\frac{" + n + "!}{(" + n + "-" + k + ")!} = \\frac{" + n + "!}{" + (n - k) + "!}"; }
+      else if (st.wdh === "0" && st.rf === "0") { r = fact(n) / (fact(k) * fact(n - k)); t = "\\binom{" + n + "}{" + k + "} = \\frac{" + n + "!}{" + k + "!\\," + (n - k) + "!}"; }
+      else { r = fact(n - 1 + k) / (fact(k) * fact(n - 1)); t = "\\binom{" + n + "-1+" + k + "}{" + k + "} = \\binom{" + (n - 1 + k) + "}{" + k + "}"; }
+      tex(calc, t + " =", true);
+      res.textContent = r.toLocaleString("de-DE") + (r === 1n ? " Möglichkeit" : " Möglichkeiten");
+    }
+    $$("#k-wdh button").forEach(function (b) { b.addEventListener("click", function () { st.wdh = b.getAttribute("data-v"); setSeg("k-wdh", st.wdh); note = ""; draw(); }); });
+    $$("#k-rf button").forEach(function (b) { b.addEventListener("click", function () { st.rf = b.getAttribute("data-v"); setSeg("k-rf", st.rf); note = ""; draw(); }); });
+    ["#k-n", "#k-k"].forEach(function (s) { $(s).addEventListener("input", function () { note = ""; draw(); }); });
+    $$("[data-ex]", box).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var e = EX[b.getAttribute("data-ex")];
+        st.wdh = e.wdh; st.rf = e.rf; setSeg("k-wdh", e.wdh); setSeg("k-rf", e.rf);
+        $("#k-n").value = e.n; $("#k-k").value = e.k; note = e.note; draw();
+      });
+    });
+    var first = EX.init; note = first.note; setSeg("k-wdh", st.wdh); setSeg("k-rf", st.rf); draw();
+  }
+
+  /* ---------- Quiz ---------- */
+  var QUIZ = {
+    mengen: [
+      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
+      { q: "Ω = {1, …, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅", "Ω"], a: 1, w: "Das Komplement ist alles aus Ω, was nicht in A liegt." },
+      { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0, w: "Sie haben kein gemeinsames Element, ihr Durchschnitt ist ∅ (B01-probspace, Folie 12)." }
+    ],
+    experiment: [
+      { q: "Was ist ein Ereignis?", o: ["ein einzelnes Ergebnis", "eine Teilmenge von Ω", "eine Wahrscheinlichkeit"], a: 1, w: "Ereignisse sind Teilmengen der Ergebnismenge (B01-probspace, Folie 22)." },
+      { q: "Du würfelst eine 5. Ist das Ereignis {1, 3, 5} eingetreten?", o: ["ja", "nein"], a: 0, w: "Ein Ereignis tritt ein, wenn das Ergebnis in ihm liegt. Die 5 liegt in {1, 3, 5}." },
+      { q: "Welches Ereignis tritt immer ein?", o: ["∅", "Ω", "{6}"], a: 1, w: "Ω ist das sichere Ereignis, ∅ das unmögliche (B01-probspace, Folie 23)." }
+    ],
+    wkeit: [
+      { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1, w: "P(nicht A) = 1 − P(A) = 0,7 (B01-probspace, Folie 31)." },
+      { q: "P(A) = 0,5, P(B) = 0,4, P(A ∩ B) = 0,2. Wie groß ist P(A ∪ B)?", o: ["0,9", "0,7", "0,2"], a: 1, w: "0,5 + 0,4 − 0,2 = 0,7. Der gemeinsame Teil darf nur einmal zählen (Folie 34)." },
+      { q: "Wann darfst du P(A ∪ B) = P(A) + P(B) rechnen?", o: ["immer", "nur wenn A und B disjunkt sind", "nie"], a: 1, w: "Das ist die Additivität. Sie gilt für disjunkte Ereignisse (B01-probspace, Folie 29)." }
+    ],
+    kombi: [
+      { q: "Lotto 6 aus 49: Welcher Fall ist das?", o: ["mit Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge egal"], a: 2, w: "Keine Kugel kommt zweimal, und die Reihenfolge der Ziehung ist egal: Binomialkoeffizient (B02-combin, Folie 64)." },
+      { q: "50 Personen geben sich alle die Hand. Wie oft werden Hände geschüttelt?", o: ["2500", "2450", "1225"], a: 2, w: "Jedes Paar einmal, Reihenfolge egal: 50 über 2 = 50 · 49 / 2 = 1225 (B02-combin, Folie 66)." },
+      { q: "Wie viel ist 0! ?", o: ["0", "1"], a: 1, w: "0! = 1 ist so festgelegt, damit n!/(n − n)! = n! stimmt (B02-combin, Folie 57 und 59)." }
+    ],
+    final: [
+      { q: "Woraus besteht ein Wahrscheinlichkeitsraum?", o: ["Mittelwert, Varianz, n", "Ergebnismenge, σ-Algebra, Wahrscheinlichkeitsmaß", "A, B und C"], a: 1, w: "⟨Ω, 𝒜, P⟩ (B01-probspace, Folie 17 und 30)." },
+      { q: "A ist ein Ereignis, nicht ∅ und nicht Ω. Wie viele Ereignisse hat die kleinste σ-Algebra, die A enthält?", o: ["2", "4", "8"], a: 1, w: "{∅, A, nicht A, Ω} (B01-probspace, Folie 26)." },
+      { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2, w: "{K, Z} × {K, Z} hat 2 · 2 = 4 Paare (B01-probspace, Folie 42)." },
+      { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2, w: "3 günstige von 6 möglichen Fällen (B01-probspace, Folie 41)." },
+      { q: "Zwei Würfel, Ω = Augensumme {2, …, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1, w: "Die Summen sind nicht gleich wahrscheinlich: 7 hat 6/36, 2 nur 1/36 (B01-probspace, Folie 46)." },
+      { q: "Wie viele Möglichkeiten gibt es, 6 von 12 Aufgaben auszuwählen?", o: ["12⁶", "665 280", "924"], a: 2, w: "Ohne Wiederholung, Reihenfolge egal: 12 über 6 = 924 (Blatt 7, Aufgabe 32)." }
+    ]
+  };
+  var solved = store.get("wkeit:quiz", {});
+  var total = 0;
+  function progress() {
+    var n = Object.keys(solved).filter(function (k) { return solved[k]; }).length;
+    var c = $("[data-progress-count]"); if (c) c.textContent = n + "/" + total;
+    var r = $("[data-progress-ring]"); if (r) r.style.setProperty("--p", total ? n / total : 0);
+    return n;
+  }
+  function initQuiz() {
+    $$("[data-quiz]").forEach(function (host) {
+      var set = host.getAttribute("data-quiz"), qs = QUIZ[set]; if (!qs) return;
+      total += qs.length;
+      host.className = "widget";
+      host.innerHTML = '<div class="w-head"><h3>' + (set === "final" ? "Sechs Fragen quer durch" : "Kurz geprüft") + ' <span class="w-badge">Quiz</span></h3></div><div class="quiz">' +
+        qs.map(function (q, i) {
+          var id = set + "-" + i;
+          return '<div class="q" data-id="' + id + '"><p class="q-text">' + q.q + '</p><div class="q-opts">' +
+            q.o.map(function (o, j) { return '<button type="button" class="chip" data-j="' + j + '">' + o + "</button>"; }).join("") +
+            '</div><p class="q-why" hidden></p></div>';
+        }).join("") + "</div>";
+      $$(".q", host).forEach(function (qel, i) {
+        var q = qs[i], id = qel.getAttribute("data-id");
+        function showRight() {
+          $$("button", qel).forEach(function (b) { if (+b.getAttribute("data-j") === q.a) b.classList.add("is-ok"); });
+          var why = $(".q-why", qel); why.textContent = "Richtig! " + q.w; why.hidden = false;
+        }
+        if (solved[id]) showRight();
+        $$("button", qel).forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (+b.getAttribute("data-j") === q.a) {
+              showRight();
+              if (!solved[id]) {
+                solved[id] = true; store.set("wkeit:quiz", solved);
+                if (progress() === total) toast("Alle Fragen richtig! Yippie!!");
+              }
+            } else {
+              b.classList.add("is-miss");
+              var why = $(".q-why", qel); why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
+            }
+          });
+        });
+      });
+    });
+    progress();
+  }
+
+  function start() {
+    renderAll(document);
+    initTheme(); initToc(); initLab(); initBuilder(); initPick(); initKalk(); initQuiz();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

@@ -1,0 +1,100 @@
+/* Zusätze nur für die Seite „Wahrscheinlichkeit: Vorwissen“.
+   A = Türkis (--c-med), B = Violett (--c-q), Ergebnis = Bernstein (--c-mod). */
+
+.inline-tex .katex { font-size: 1.04em; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 3.7rem); }
+@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.tex { white-space: nowrap; }
+
+/* ---------- Hero: der Wahrscheinlichkeitsraum ---------- */
+.space-card { display: grid; gap: 0.7rem; }
+.space-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 0.8rem; align-items: center; padding: 0.7rem 0.85rem; border-radius: var(--r); border: 1.5px solid var(--rule); background: var(--surface); }
+.space-sym { font-family: var(--font-math); font-size: 1.9rem; line-height: 1; text-align: center; font-style: italic; }
+.space-row b { font-family: var(--font-display); display: block; font-size: 1rem; }
+.space-row span.small { color: var(--ink-2); }
+.space-row.r1 { border-color: var(--c-med); background: var(--c-med-soft); }
+.space-row.r1 .space-sym { color: var(--c-med-ink); }
+.space-row.r2 { border-color: var(--c-q); background: var(--c-q-soft); }
+.space-row.r2 .space-sym { color: var(--c-q-ink); }
+.space-row.r3 { border-color: var(--c-mod); background: var(--c-mod-soft); }
+.space-row.r3 .space-sym { color: var(--c-mod-ink); }
+.space-title { font-family: var(--font-math); font-size: 1.5rem; text-align: center; }
+
+/* ---------- Würfel ---------- */
+.dice { display: flex; flex-wrap: wrap; gap: 10px; }
+.die-wrap { display: grid; justify-items: center; gap: 4px; }
+.die {
+  width: 62px; height: 62px; padding: 9px; border-radius: 14px; display: grid;
+  grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center;
+  background: var(--surface); border: 2px solid var(--rule); box-shadow: 0 2px 0 var(--rule);
+  transition: background 200ms ease, border-color 200ms ease, opacity 200ms ease, transform 200ms ease;
+}
+.pip { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.die.is-res { background: var(--c-mod-soft); border-color: var(--c-mod); transform: translateY(-3px); box-shadow: 0 5px 0 var(--c-mod); }
+.die.is-res .pip { background: var(--c-mod-ink); }
+.die.is-out { opacity: 0.45; }
+.marks { display: flex; gap: 3px; min-height: 22px; }
+.mk { font-family: var(--font-display); font-weight: 800; font-size: 0.75rem; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; display: grid; place-items: center; border: 1.5px solid; }
+.mk-a { color: var(--c-med-ink); background: var(--c-med-soft); border-color: var(--c-med); }
+.mk-b { color: var(--c-q-ink); background: var(--c-q-soft); border-color: var(--c-q); }
+
+.ctrl-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.6rem; align-items: center; }
+.ctrl-row > span { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+.ctrl-row .l-a { color: var(--c-med-ink); }
+.ctrl-row .l-b { color: var(--c-q-ink); }
+.ctrl-row .l-op { color: var(--c-mod-ink); }
+@media (max-width: 560px) { .ctrl-row { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } }
+
+.result-line { font-family: var(--font-math); font-size: 1.25rem; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; }
+.result-line > span:last-child { color: var(--c-mod-ink); }
+.result-words { color: var(--ink-2); }
+
+/* ---------- Mengen-Chips (σ-Algebra) ---------- */
+.sets { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; }
+.set-chip {
+  font-family: var(--font-math); font-size: 1.08rem; padding: 0.3rem 0.75rem; border-radius: 12px;
+  border: 1.5px solid var(--rule); background: var(--surface); white-space: nowrap;
+}
+.set-chip.is-new { border-color: var(--c-mod); background: var(--c-mod-soft); color: var(--c-mod-ink); animation: pop 420ms ease; }
+.set-chip small { font-family: var(--font-display); font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-left: 0.35rem; }
+.set-chip.is-new small { color: inherit; }
+.count-pill { font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--ink); color: var(--bg); }
+
+.omega-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.omega-strip .cell { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-math); font-size: 1.35rem; border: 2px solid var(--rule); background: var(--surface); }
+.cell.b1 { border-color: var(--c-mod); background: var(--c-mod-soft); color: var(--c-mod-ink); }
+.cell.b2 { border-color: var(--c-med); background: var(--c-med-soft); color: var(--c-med-ink); }
+.cell.b3 { border-color: var(--c-q); background: var(--c-q-soft); color: var(--c-q-ink); }
+
+.pick-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-grid .chip { font-family: var(--font-math); font-size: 1.05rem; }
+
+/* ---------- Kartesisches Produkt ---------- */
+table.t.prod td, table.t.prod th { text-align: center; font-family: var(--font-math); }
+
+/* ---------- Kombinatorik ---------- */
+.four { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.four .hd { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--muted); padding: 0.35rem 0.5rem; display: flex; align-items: end; }
+.four .cellk { border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--surface); padding: 0.6rem 0.7rem; display: grid; gap: 0.15rem; min-height: 92px; align-content: center; transition: background 200ms ease, border-color 200ms ease; }
+.four .cellk .nm { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--ink-2); }
+.four .cellk.is-on { border-color: var(--c-mod); background: var(--c-mod-soft); box-shadow: 0 4px 0 var(--c-mod); }
+.four .cellk.is-on .nm { color: var(--c-mod-ink); }
+.four .cellk .formula { padding: 0.15rem 0; text-align: left; overflow: visible; }
+.four .cellk .formula .katex { font-size: 1.2em; }
+.big-result { font-family: var(--font-math); font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.1; color: var(--c-mod-ink); overflow-wrap: anywhere; }
+@media (max-width: 560px) { .four { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .four .rowhd { grid-column: 1 / -1; } .four .corner { display: none; } }
+
+/* ---------- Quiz ---------- */
+.quiz { display: grid; gap: 1rem; }
+.q { display: grid; gap: 0.55rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+.q:last-child { border-bottom: 0; padding-bottom: 0; }
+.q-text { font-weight: 700; }
+.q-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.q-opts .chip { font-family: var(--font-body); font-weight: 600; }
+.q-opts .chip.is-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.q-opts .chip.is-miss { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.q-why { color: var(--ink-2); font-size: 0.96rem; }
+
+details.more { border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); padding: 0.6rem 0.9rem; }
+details.more summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+details.more[open] summary { margin-bottom: 0.5rem; }

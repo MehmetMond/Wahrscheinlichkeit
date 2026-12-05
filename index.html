@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wahrscheinlichkeit: Vorwissen</title>
+<meta name="description" content="Interaktive Lernseite zum Start in die Wahrscheinlichkeitstheorie (Statistik 1): Mengen, Zufallsexperiment, Ergebnismenge, Ereignisse, σ-Algebra, Wahrscheinlichkeitsmaß, Laplace-Experiment und Kombinatorik.">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317181c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23f6c46e'%3E%CE%A9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/wkeit.css">
+<script>
+  /* Theme vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
+  try { var t = JSON.parse(localStorage.getItem("wkeit:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="topbar">
+  <a class="brand" href="#start" aria-label="Wahrscheinlichkeit, zum Anfang">
+    <span class="brand-mark" aria-hidden="true">Ω</span>
+    <span class="brand-name">Wahrscheinlichkeit</span>
+  </a>
+  <span class="spacer"></span>
+  <a class="progress-pill" href="#quiz" title="Richtig beantwortete Quizfragen auf dieser Seite">
+    <span class="ring" data-progress-ring aria-hidden="true"></span>
+    <span><span class="pill-label">Quiz </span><span data-progress-count>0/0</span></span>
+  </a>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="Dunkles Design einschalten" aria-pressed="false">
+    <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <button class="icon-btn" id="menu-btn" type="button" aria-label="Inhaltsverzeichnis" aria-expanded="false" aria-controls="toc">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Inhalt">
+    <p class="eyebrow">Vorwissen</p>
+    <ol>
+      <li><a href="#ueberblick"><span class="no"><span>1</span></span>Der Überblick</a></li>
+      <li><a href="#mengen"><span class="no"><span>2</span></span>Mengen</a></li>
+      <li><a href="#tupel"><span class="no"><span>3</span></span>Tupel &amp; kartesisches Produkt</a></li>
+      <li><a href="#experiment"><span class="no"><span>4</span></span>Zufallsexperiment &amp; Ereignis</a></li>
+      <li><a href="#sigma"><span class="no"><span>5</span></span>σ-Algebra</a></li>
+      <li><a href="#wkeit"><span class="no"><span>6</span></span>Wahrscheinlichkeitsmaß</a></li>
+      <li><a href="#laplace"><span class="no"><span>7</span></span>Laplace-Experiment</a></li>
+      <li><a href="#kombi"><span class="no"><span>8</span></span>Kombinatorik</a></li>
+      <li><a href="#zeichen"><span class="no"><span>9</span></span>Zeichen-Spickzettel</a></li>
+      <li><a href="#quiz"><span class="no"><span>10</span></span>Abschlussquiz</a></li>
+    </ol>
+  </nav>
+
+  <main class="content" id="inhalt">
+
+    <!-- ================================================================ START -->
+    <section class="hero" id="start">
+      <div class="hero-text">
+        <p class="eyebrow">Statistik 1 · Teil B · ab Übungsblatt 7</p>
+        <h1>Wahrschein&shy;lichkeit <span class="mark">von vorn</span></h1>
+        <p class="lead">Mit Blatt 7 fängt ein neues Thema an. Hier steht alles, was du dafür wissen musst: Mengen, Zufallsexperiment, Ereignisse, σ-Algebra, Wahrscheinlichkeit und Zählen. Mit den Begriffen von den Folien und zum Ausprobieren.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#ueberblick">Los geht’s <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="#mengen">Mengen-Labor</a>
+          <a class="btn" href="#quiz">Quiz</a>
+        </div>
+        <p class="small muted">Folien: B01-probspace (Folien 1–47) und B02-combin (Folien 48–77).</p>
+      </div>
+      <div class="widget">
+        <div class="w-head">
+          <h3>Ein Zufallsexperiment besteht aus drei Dingen</h3>
+          <p class="w-sub">Beispiel: einmal würfeln (B01-probspace, Folie 40)</p>
+        </div>
+        <p class="space-title">⟨ Ω, 𝒜, P ⟩</p>
+        <div class="space-card">
+          <div class="space-row r1"><span class="space-sym">Ω</span><span><b>Ergebnismenge</b><span class="small">Was kann herauskommen? {1, 2, 3, 4, 5, 6}</span></span></div>
+          <div class="space-row r2"><span class="space-sym">𝒜</span><span><b>σ-Algebra</b><span class="small">Über welche Ereignisse rede ich? z. B. „gerade“ = {2, 4, 6}</span></span></div>
+          <div class="space-row r3"><span class="space-sym">P</span><span><b>Wahrscheinlichkeitsmaß</b><span class="small">Wie wahrscheinlich ist das? P({2, 4, 6}) = 3/6</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 1 ÜBERBLICK -->
+    <section class="chapter" id="ueberblick">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>1</b> Der Überblick</span>
+        <h2>Von Daten zu Zufall</h2>
+      </div>
+      <div class="prose">
+        <p>In <b>Teil A</b> (Blätter 1–6) hattest du <b>Daten</b> und hast sie beschrieben: Mittelwert, Streuung, Korrelation, Regression. Das war alles schon passiert.</p>
+        <p>In <b>Teil B</b> geht es um <b>Zufall</b>. Die neue Frage ist: <b>Wie wahrscheinlich ist etwas, bevor es passiert?</b> In der Psychologie ist fast jede Beobachtung mit Unsicherheit behaftet, deshalb braucht man dafür eine saubere Sprache (B01-probspace, Folie 16).</p>
+        <p>Diese Sprache sind <b>Mengen</b>. Darum fängt B01-probspace mit Mengenlehre an, bevor überhaupt eine Wahrscheinlichkeit vorkommt. Der Fahrplan:</p>
+      </div>
+      <ol class="steps">
+        <li><div><b>Mengen</b>: Wie schreibe ich „und“, „oder“, „nicht“? (Kapitel 2 und 3)</div></li>
+        <li><div><b>Zufallsexperiment, Ergebnismenge, Ereignis</b>: Was kann passieren, und worüber rede ich? (Kapitel 4)</div></li>
+        <li><div><b>σ-Algebra</b>: Welche Ereignisse gehören zusammen in eine Sammlung? (Kapitel 5)</div></li>
+        <li><div><b>Wahrscheinlichkeitsmaß</b>: Wie bekommt jedes Ereignis eine Zahl? (Kapitel 6 und 7)</div></li>
+        <li><div><b>Kombinatorik</b>: Wie zähle ich geschickt, wie viele Möglichkeiten es gibt? (Kapitel 8)</div></li>
+      </ol>
+    </section>
+
+    <!-- ================================================================ 2 MENGEN -->
+    <section class="chapter" id="mengen">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>2</b> Mengen</span>
+        <h2>Und, oder, nicht: mit Mengen rechnen</h2>
+      </div>
+      <div class="prose">
+        <p>Eine <b>Menge</b> ist eine Zusammenfassung von Objekten, ihren <b>Elementen</b>. Man schreibt sie in geschweiften Klammern, zum Beispiel <span class="tex" data-tex="M = \{a, b, c\}"></span>. Die Reihenfolge ist egal: <span class="tex" data-tex="\{a, b\} = \{b, a\}"></span> (B01-probspace, Folie 3 und 4). <span class="tex" data-tex="x \in M"></span> heißt „<i>x</i> ist ein Element von <i>M</i>“.</p>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: Mengenoperationen (B01-probspace, Folie 5 und 6)</p>
+        <div class="table-wrap">
+          <table class="t">
+            <thead><tr><th>Zeichen</th><th>Name</th><th>heißt</th><th>Definition</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tex" data-tex="A \subseteq B"></span></td><td>Teilmenge</td><td>alles aus <i>A</i> liegt auch in <i>B</i></td><td><span class="tex" data-tex="a \in A \Rightarrow a \in B"></span></td></tr>
+              <tr><td><span class="tex" data-tex="A \cup B"></span></td><td>Vereinigung</td><td><b>oder</b></td><td><span class="tex" data-tex="\{x \mid x \in A \text{ oder } x \in B\}"></span></td></tr>
+              <tr><td><span class="tex" data-tex="A \cap B"></span></td><td>Durchschnitt</td><td><b>und</b></td><td><span class="tex" data-tex="\{x \mid x \in A \text{ und } x \in B\}"></span></td></tr>
+              <tr><td><span class="tex" data-tex="A \setminus B"></span></td><td>Differenz</td><td><b>ohne</b></td><td><span class="tex" data-tex="\{x \mid x \in A \text{ und } x \notin B\}"></span></td></tr>
+              <tr><td><span class="tex" data-tex="\overline{A}"></span></td><td>Komplement</td><td><b>nicht</b></td><td><span class="tex" data-tex="M \setminus A"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="widget" id="lab">
+        <div class="w-head">
+          <h3>Mengen-Labor <span class="w-badge">zum Ausprobieren</span></h3>
+          <p class="w-sub">Einmal würfeln, also <span class="tex" data-tex="\Omega = \{1, 2, 3, 4, 5, 6\}"></span>. Such dir zwei Ereignisse <i>A</i> und <i>B</i> aus und dann eine Operation. Die Würfel, die im Ergebnis liegen, springen hoch.</p>
+        </div>
+        <div class="w-controls" style="display:grid;gap:0.6rem">
+          <div class="ctrl-row"><span class="l-a">Ereignis A</span><div class="seg" id="lab-a"></div></div>
+          <div class="ctrl-row"><span class="l-b">Ereignis B</span><div class="seg" id="lab-b"></div></div>
+          <div class="ctrl-row"><span class="l-op">Operation</span><div class="seg" id="lab-op"></div></div>
+        </div>
+        <div class="dice" id="lab-dice" aria-live="polite"></div>
+        <div class="w-out">
+          <p class="result-line" id="lab-res"></p>
+          <p class="result-words" id="lab-words"></p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p><b>Noch drei Begriffe, die du brauchst:</b></p>
+        <ul>
+          <li><b>Leere Menge</b> <span class="tex" data-tex="\emptyset"></span>: die Menge ohne Elemente. Sie ist Teilmenge jeder Menge (B01-probspace, Folie 8).</li>
+          <li><b>Disjunkt</b> (elementfremd): <i>A</i> und <i>B</i> haben kein gemeinsames Element, also <span class="tex" data-tex="A \cap B = \emptyset"></span> (B01-probspace, Folie 12). Im Labor: „gerade“ und „ungerade“.</li>
+          <li><b>De Morgansche Regeln</b> (B01-probspace, Folie 8): „nicht (A oder B)“ ist dasselbe wie „nicht A und nicht B“.</li>
+        </ul>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: De Morgansche Regeln</p>
+        <div class="formula" data-tex="\overline{A \cup B} = \overline{A} \cap \overline{B} \qquad\qquad \overline{A \cap B} = \overline{A} \cup \overline{B}" data-display></div>
+      </div>
+      <div data-quiz="mengen"></div>
+    </section>
+
+    <!-- ================================================================ 3 TUPEL -->
+    <section class="chapter" id="tupel">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>3</b> Tupel &amp; kartesisches Produkt</span>
+        <h2>Wenn die Reihenfolge zählt</h2>
+      </div>
+      <div class="prose">
+        <p>Bei einer Menge ist die Reihenfolge egal. Manchmal ist sie aber wichtig, zum Beispiel beim zweiten Münzwurf: Erst Kopf, dann Zahl ist etwas anderes als erst Zahl, dann Kopf. Dafür gibt es <b>Tupel</b> in runden Klammern: <span class="tex" data-tex="(K, Z) \neq (Z, K)"></span> (B01-probspace, Folie 13).</p>
+        <p>Das <b>kartesische Produkt</b> <span class="tex" data-tex="A \times X"></span> ist die Menge <b>aller</b> geordneten Paare, bei denen das Erste aus <i>A</i> und das Zweite aus <i>X</i> kommt (B01-probspace, Folie 14). Für zweimal Münze werfen:</p>
+      </div>
+      <div class="table-wrap" style="max-width:420px">
+        <table class="t prod">
+          <thead><tr><th>1. Wurf ↓ · 2. Wurf →</th><th>K</th><th>Z</th></tr></thead>
+          <tbody>
+            <tr><th>K</th><td>(K, K)</td><td>(K, Z)</td></tr>
+            <tr><th>Z</th><td>(Z, K)</td><td>(Z, Z)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: Anzahl der Elemente (B02-combin, Folie 50)</p>
+        <div class="formula" data-tex="|A_1 \times \ldots \times A_m| = |A_1| \cdot \ldots \cdot |A_m|" data-display></div>
+        <p class="gf-text">Zweimal Münze: 2 · 2 = 4 Paare. Viermal Münze (Blatt 7, Aufgabe 29): 2 · 2 · 2 · 2 = 16.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ 4 EXPERIMENT -->
+    <section class="chapter" id="experiment">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>4</b> Zufallsexperiment &amp; Ereignis</span>
+        <h2>Was kann passieren, und worüber rede ich?</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Begriff</th><th>Was heißt das?</th><th>Würfel-Beispiel</th><th>Folie (B01-probspace)</th></tr></thead>
+          <tbody>
+            <tr><th>Zufallsexperiment</th><td>Der Ausgang ist nicht sicher vorhersagbar, die möglichen Ausgänge sind aber bekannt.</td><td>einmal würfeln</td><td class="num">17</td></tr>
+            <tr><th>Ergebnis <span class="tex" data-tex="\omega"></span></th><td>ein möglicher Ausgang</td><td>die 4</td><td class="num">18</td></tr>
+            <tr><th>Ergebnismenge <span class="tex" data-tex="\Omega"></span></th><td>die Menge aller Ergebnisse; jedem Ausgang entspricht genau eins</td><td><span class="tex" data-tex="\{1, 2, 3, 4, 5, 6\}"></span></td><td class="num">18</td></tr>
+            <tr><th>Ereignis</th><td>eine Teilmenge von <span class="tex" data-tex="\Omega"></span></td><td>„gerade“ = <span class="tex" data-tex="\{2, 4, 6\}"></span></td><td class="num">22</td></tr>
+            <tr><th>Elementarereignis</th><td>ein Ereignis mit nur einem Ergebnis</td><td><span class="tex" data-tex="\{6\}"></span></td><td class="num">23</td></tr>
+            <tr><th>sicheres Ereignis</th><td><span class="tex" data-tex="\Omega"></span> selbst, tritt immer ein</td><td>„irgendeine Zahl“</td><td class="num">23</td></tr>
+            <tr><th>unmögliches Ereignis</th><td><span class="tex" data-tex="\emptyset"></span>, tritt nie ein</td><td>„eine 7“</td><td class="num">23</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-merk">
+        <p class="callout-title">Merksatz</p>
+        <p>Ein Ereignis <b>tritt ein</b>, wenn das beobachtete Ergebnis in ihm liegt (B01-probspace, Folie 22). Würfelst du eine 4, dann ist „gerade“ eingetreten, „kleiner gleich 3“ aber nicht.</p>
+      </div>
+      <div class="callout callout-tip">
+        <p class="callout-title">Ω hängt von der Frage ab</p>
+        <p>Es gibt nicht <i>die eine</i> richtige Ergebnismenge. Sie richtet sich danach, was du wissen willst (B01-probspace, Folie 18–20). Interessiert dich bei zwei Würfeln nur die Augensumme, nimmst du <span class="tex" data-tex="\{2, 3, \ldots, 12\}"></span>. Willst du wissen, welcher Würfel was zeigt, nimmst du Paare <span class="tex" data-tex="(j, k)"></span> (Folie 44–45).</p>
+      </div>
+      <div data-quiz="experiment"></div>
+    </section>
+
+    <!-- ================================================================ 5 SIGMA -->
+    <section class="chapter" id="sigma">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>5</b> σ-Algebra</span>
+        <h2>Die Sammlung der Ereignisse</h2>
+      </div>
+      <div class="prose">
+        <p>Eine <b>σ-Algebra</b> <span class="tex" data-tex="\mathcal{A}"></span> ist eine <b>Sammlung von Ereignissen</b>, also eine Menge, deren Elemente selbst Mengen sind. Die Idee (B01-probspace, Folie 24): Wenn du über ein Ereignis reden kannst, willst du auch sagen können, dass es <b>nicht</b> eintritt. Und wenn du über zwei Ereignisse reden kannst, auch über „das eine <b>oder</b> das andere“. Die Sammlung darf dabei nie verlassen werden.</p>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: die drei Regeln einer σ-Algebra (B01-probspace, Folie 25)</p>
+        <p class="gf-text">1. Ω muss drin sein:</p>
+        <div class="formula" data-tex="\Omega \in \mathcal{A}" data-display></div>
+        <p class="gf-text">2. Zu jedem Ereignis auch sein Komplement:</p>
+        <div class="formula" data-tex="A \in \mathcal{A} \;\Rightarrow\; \overline{A} = \Omega \setminus A \in \mathcal{A}" data-display></div>
+        <p class="gf-text">3. Vereinigungen bleiben drin:</p>
+        <div class="formula" data-tex="A_1, A_2, \ldots \in \mathcal{A} \;\Rightarrow\; A_1 \cup A_2 \cup \ldots \in \mathcal{A}" data-display></div>
+      </div>
+      <div class="prose">
+        <p>Daraus folgt: Auch <span class="tex" data-tex="\emptyset = \overline{\Omega}"></span> ist immer dabei, und mit De Morgan auch jeder Durchschnitt. Beispiele für σ-Algebren sind <span class="tex" data-tex="\{\emptyset, \Omega\}"></span>, <span class="tex" data-tex="\{\emptyset, A, \overline{A}, \Omega\}"></span> und die <b>Potenzmenge</b> <span class="tex" data-tex="\mathcal{P}(\Omega)"></span>, also alle Teilmengen (B01-probspace, Folie 26).</p>
+      </div>
+
+      <div class="widget" id="builder">
+        <div class="w-head">
+          <h3>Die kleinste σ-Algebra Schritt für Schritt <span class="w-badge">Blatt 7, Aufgabe 28</span></h3>
+          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3, 4, 5\}"></span>, <span class="tex" data-tex="A = \{1, 2, 3\}"></span>, <span class="tex" data-tex="B = \{3\}"></span>. Du packst nur das dazu, was eine Regel erzwingt.</p>
+        </div>
+        <ol class="steps" id="b-steps"></ol>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem">
+          <span class="count-pill" id="b-count">0 Ereignisse</span>
+        </div>
+        <div class="sets" id="b-sets" aria-live="polite"></div>
+        <div id="b-blocks" hidden>
+          <p class="small"><b>Der Trick:</b> <i>A</i> und <i>B</i> zerschneiden Ω in drei Bausteine. Jedes Ereignis besteht aus einigen davon, also gibt es <span class="tex" data-tex="2^3 = 8"></span> (B02-combin, Folie 65).</p>
+          <div class="omega-strip" style="margin-top:0.5rem">
+            <span class="cell b2">1</span><span class="cell b2">2</span><span class="cell b1">3</span><span class="cell b3">4</span><span class="cell b3">5</span>
+          </div>
+        </div>
+        <div class="chapter-foot">
+          <button class="btn btn-sm" id="b-back" type="button">← Zurück</button>
+          <button class="btn btn-sm btn-primary" id="b-next" type="button">Nächster Schritt →</button>
+          <button class="btn btn-sm btn-ghost" id="b-reset" type="button">Von vorn</button>
+        </div>
+      </div>
+
+      <div class="widget" id="pick">
+        <div class="w-head">
+          <h3>Jetzt du <span class="w-badge">Übung</span></h3>
+          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3\}"></span>. Klick alle Ereignisse an, die in die <b>kleinste</b> σ-Algebra gehören, die <span class="tex" data-tex="\{1\}"></span> enthält.</p>
+        </div>
+        <div class="pick-grid" id="pick-grid"></div>
+        <div class="chapter-foot">
+          <button class="btn btn-sm btn-primary" id="pick-check" type="button">Prüfen</button>
+          <button class="btn btn-sm btn-ghost" id="pick-reset" type="button">Neu</button>
+          <p class="feedback" id="pick-fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="callout callout-trap">
+        <p class="callout-title">Falle</p>
+        <ul>
+          <li>Die Elemente einer σ-Algebra sind <b>Mengen</b>, keine Zahlen. Die Antwort ist also eine Menge von Mengen.</li>
+          <li><span class="tex" data-tex="\emptyset"></span> und <span class="tex" data-tex="\Omega"></span> sind <b>immer</b> dabei.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================ 6 WAHRSCHEINLICHKEITSMASS -->
+    <section class="chapter" id="wkeit">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>6</b> Wahrscheinlichkeitsmaß</span>
+        <h2>Jedes Ereignis bekommt eine Zahl</h2>
+      </div>
+      <div class="prose">
+        <p>Das <b>Wahrscheinlichkeitsmaß</b> <i>P</i> ordnet jedem Ereignis aus der σ-Algebra eine Zahl zu. Die Vorlesung legt nur fest, welche Eigenschaften diese Zuordnung haben muss. Das sind die Axiome von Kolmogorow (B01-probspace, Folie 27 und 28). Bei endlichem Ω reichen drei (Folie 29):</p>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: Axiome bei endlichem Ω (B01-probspace, Folie 29)</p>
+        <p class="gf-text">normiert, nichtnegativ, additiv:</p>
+        <div class="formula" data-tex="P(\Omega) = 1 \qquad P(A) \ge 0 \qquad P(A \cup B) = P(A) + P(B) \text{ für disjunkte } A, B" data-display></div>
+      </div>
+      <div class="prose"><p>Aus den Axiomen folgen Regeln, die du dauernd brauchst. Die Beispiele sind mit dem Würfel gerechnet, <i>A</i> = gerade = {2, 4, 6}, <i>B</i> = höchstens 3 = {1, 2, 3} (Folie 41):</p></div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Regel</th><th>Folie</th><th>Würfel-Beispiel</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tex" data-tex="P(\overline{A}) = 1 - P(A)"></span></td><td class="num">31</td><td><span class="tex" data-tex="P(\text{ungerade}) = 1 - \tfrac{3}{6} = \tfrac{3}{6}"></span></td></tr>
+            <tr><td><span class="tex" data-tex="P(\emptyset) = 0"></span></td><td class="num">31</td><td><span class="tex" data-tex="P(\text{„7“}) = 0"></span></td></tr>
+            <tr><td><span class="tex" data-tex="A \subseteq B \Rightarrow P(A) \le P(B)"></span></td><td class="num">32</td><td><span class="tex" data-tex="P(\{6\}) \le P(\{2,4,6\})"></span></td></tr>
+            <tr><td><span class="tex" data-tex="P(B \setminus A) = P(B) - P(B \cap A)"></span></td><td class="num">33</td><td><span class="tex" data-tex="\tfrac{3}{6} - \tfrac{1}{6} = \tfrac{2}{6}"></span></td></tr>
+            <tr><td><span class="tex" data-tex="P(A \cup B) = P(A) + P(B) - P(A \cap B)"></span></td><td class="num">34</td><td><span class="tex" data-tex="\tfrac{3}{6} + \tfrac{3}{6} - \tfrac{1}{6} = \tfrac{5}{6}"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-trap">
+        <p class="callout-title">Falle</p>
+        <p>Bei <span class="tex" data-tex="P(A \cup B)"></span> nicht einfach addieren! Der Teil <span class="tex" data-tex="A \cap B"></span> würde sonst doppelt gezählt. Einfach addieren darfst du nur bei <b>disjunkten</b> Ereignissen.</p>
+      </div>
+      <div data-quiz="wkeit"></div>
+    </section>
+
+    <!-- ================================================================ 7 LAPLACE -->
+    <section class="chapter" id="laplace">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>7</b> Laplace-Experiment</span>
+        <h2>Günstige durch mögliche Fälle</h2>
+      </div>
+      <div class="prose">
+        <p>Ein <b>Laplace-Experiment</b> hat zwei Eigenschaften (B01-probspace, Folie 35): Ω ist <b>endlich</b>, und alle Elementarereignisse sind <b>gleich wahrscheinlich</b>. Fairer Würfel, faire Münze, mehrmals unabhängig werfen: alles Laplace-Experimente (Folie 39–42).</p>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: Laplace-Wahrscheinlichkeit (B01-probspace, Folie 36 und 37)</p>
+        <div class="formula" data-tex="P(\{\omega\}) = \frac{1}{|\Omega|} \qquad\qquad P(A) = \frac{\text{Anzahl der für } A \text{ günstigen Fälle}}{\text{Anzahl der insgesamt möglichen Fälle}} = \frac{|A|}{|\Omega|}" data-display></div>
+        <p class="gf-text">|A| ist die Anzahl der Elemente von A (Kardinalität).</p>
+      </div>
+      <div class="callout callout-tip">
+        <p class="callout-title">Darum kommt gleich die Kombinatorik</p>
+        <p>Bei einem Laplace-Experiment läuft alles aufs <b>Zählen</b> hinaus: Wie viele Ergebnisse hat Ω, wie viele hat A? Bei vier Münzwürfen kannst du die 16 Ergebnisse noch aufschreiben. Bei Lotto mit fast 14 Millionen nicht mehr. Dafür gibt es die Kombinatorik (B02-combin, Folie 48).</p>
+      </div>
+      <div class="callout callout-trap">
+        <p class="callout-title">Falle: nicht jedes Ω ist Laplace</p>
+        <p>Zwei Würfel, Ergebnis = Augensumme: <span class="tex" data-tex="\Omega = \{2, \ldots, 12\}"></span> hat 11 Ergebnisse, aber die 7 ist viel wahrscheinlicher als die 2. Rechne über die 36 gleich wahrscheinlichen Paare <span class="tex" data-tex="(j, k)"></span>: <span class="tex" data-tex="P(\text{Summe } 7) = \tfrac{6}{36}"></span>, <span class="tex" data-tex="P(\text{Summe } 2) = \tfrac{1}{36}"></span> (B01-probspace, Folie 44–46).</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ 8 KOMBINATORIK -->
+    <section class="chapter" id="kombi">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>8</b> Kombinatorik</span>
+        <h2>Zwei Fragen, vier Formeln</h2>
+      </div>
+      <div class="prose">
+        <p>Du ziehst <i>k</i> Elemente aus einer Menge mit <i>n</i> Elementen, eine <b>k-Auswahl aus einer n-Menge</b> (B02-combin, Folie 51 und 52). Welche Formel du brauchst, entscheiden <b>zwei Fragen</b>:</p>
+        <ol>
+          <li><b>Mit Wiederholung?</b> Wird zurückgelegt, darf also dasselbe Element mehrmals vorkommen?</li>
+          <li><b>Mit Reihenfolge?</b> Ist (a, b) etwas anderes als (b, a)? Dann heißt es <b>Permutation</b>, sonst <b>Kombination</b>.</li>
+        </ol>
+      </div>
+
+      <div class="widget" id="kalk">
+        <div class="w-head">
+          <h3>Kombinatorik-Rechner <span class="w-badge">Formelsammlung · Folie 72</span></h3>
+          <p class="w-sub">Beantworte die zwei Fragen, gib <i>n</i> und <i>k</i> ein. Das passende Feld leuchtet auf. Oder lade ein Beispiel von den Folien.</p>
+        </div>
+        <div class="w-controls">
+          <div class="field">Wiederholung? <div class="seg" id="k-wdh"><button type="button" data-v="1">mit</button><button type="button" data-v="0">ohne</button></div></div>
+          <div class="field">Reihenfolge? <div class="seg" id="k-rf"><button type="button" data-v="1">wichtig</button><button type="button" data-v="0">egal</button></div></div>
+        </div>
+        <div class="w-controls">
+          <label class="field" for="k-n"><i>n</i> =</label><input class="num-input" id="k-n" type="number" min="1" max="200" value="26" inputmode="numeric">
+          <label class="field" for="k-k"><i>k</i> =</label><input class="num-input" id="k-k" type="number" min="0" max="200" value="3" inputmode="numeric">
+        </div>
+        <div class="four" id="k-four">
+          <span class="hd corner"></span><span class="hd">Permutation (Reihenfolge wichtig)</span><span class="hd">Kombination (Reihenfolge egal)</span>
+          <span class="hd rowhd">mit Wiederholung</span>
+          <div class="cellk" data-c="11"><span class="nm">Folie 54</span><div class="formula" data-tex="n^k"></div></div>
+          <div class="cellk" data-c="10"><span class="nm">Folie 70</span><div class="formula" data-tex="\binom{n-1+k}{k}"></div></div>
+          <span class="hd rowhd">ohne Wiederholung</span>
+          <div class="cellk" data-c="01"><span class="nm">Folie 57</span><div class="formula" data-tex="\frac{n!}{(n-k)!}"></div></div>
+          <div class="cellk" data-c="00"><span class="nm">Folie 63 · Binomialkoeffizient</span><div class="formula" data-tex="\binom{n}{k} = \frac{n!}{k!\,(n-k)!}"></div></div>
+        </div>
+        <div class="w-out">
+          <div class="formula" id="k-calc"></div>
+          <p class="big-result" id="k-res" aria-live="polite"></p>
+          <p class="small muted" id="k-note"></p>
+        </div>
+        <div class="w-controls">
+          <span class="small muted">Beispiele:</span>
+          <button class="chip" type="button" data-ex="init">Initialen (Blatt 7, A31)</button>
+          <button class="chip" type="button" data-ex="toto">Fußballtoto (Folie 55)</button>
+          <button class="chip" type="button" data-ex="pferd">Pferderennen (Folie 58)</button>
+          <button class="chip" type="button" data-ex="lotto">Lotto 6 aus 49 (Folie 64)</button>
+          <button class="chip" type="button" data-ex="klausur">6 von 12 Aufgaben (Blatt 7, A32)</button>
+          <button class="chip" type="button" data-ex="wuerfel">3 Würfel (Folie 71)</button>
+        </div>
+      </div>
+
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: Fakultät (B02-combin, Folie 57)</p>
+        <div class="formula" data-tex="m! = m \cdot (m-1) \cdot \ldots \cdot 1 \qquad 0! = 1" data-display></div>
+        <p class="gf-text">Alle Reihenfolgen von n Elementen: n! (Folie 59). Alle Teilmengen einer n-Menge: 2ⁿ (Folie 65).</p>
+      </div>
+      <div class="callout callout-tip">
+        <p class="callout-title">Warum teilt man durch k!?</p>
+        <p>Die Formel <span class="tex" data-tex="\frac{n!}{(n-k)!}"></span> zählt mit Reihenfolge. Jede Auswahl von <i>k</i> Elementen steckt darin <span class="tex" data-tex="k!"></span>-mal, einmal für jede Reihenfolge. Ist die Reihenfolge egal, teilst du das wieder heraus (B02-combin, Folie 63).</p>
+      </div>
+      <div data-quiz="kombi"></div>
+    </section>
+
+    <!-- ================================================================ 9 ZEICHEN -->
+    <section class="chapter" id="zeichen">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>9</b> Zeichen-Spickzettel</span>
+        <h2>Alle Zeichen auf einen Blick</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="t cheat">
+          <thead><tr><th>Zeichen</th><th>sprich</th><th>heißt</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tex" data-tex="x \in M"></span></td><td>x Element von M</td><td>x liegt in M</td></tr>
+            <tr><td><span class="tex" data-tex="A \subseteq B"></span></td><td>A Teilmenge von B</td><td>alles aus A liegt auch in B</td></tr>
+            <tr><td><span class="tex" data-tex="A \cup B"></span></td><td>A vereinigt B</td><td>A oder B</td></tr>
+            <tr><td><span class="tex" data-tex="A \cap B"></span></td><td>A geschnitten B</td><td>A und B</td></tr>
+            <tr><td><span class="tex" data-tex="A \setminus B"></span></td><td>A ohne B</td><td>in A, aber nicht in B</td></tr>
+            <tr><td><span class="tex" data-tex="\overline{A}"></span></td><td>A quer, Komplement</td><td>nicht A</td></tr>
+            <tr><td><span class="tex" data-tex="\emptyset"></span></td><td>leere Menge</td><td>unmögliches Ereignis</td></tr>
+            <tr><td><span class="tex" data-tex="\Omega"></span></td><td>Omega</td><td>Ergebnismenge, sicheres Ereignis</td></tr>
+            <tr><td><span class="tex" data-tex="\omega"></span></td><td>klein omega</td><td>ein Ergebnis</td></tr>
+            <tr><td><span class="tex" data-tex="\mathcal{A}"></span></td><td>σ-Algebra</td><td>Sammlung der Ereignisse</td></tr>
+            <tr><td><span class="tex" data-tex="\mathcal{P}(\Omega)"></span></td><td>Potenzmenge</td><td>alle Teilmengen von Ω</td></tr>
+            <tr><td><span class="tex" data-tex="(a, b)"></span></td><td>Tupel, Paar</td><td>Reihenfolge zählt</td></tr>
+            <tr><td><span class="tex" data-tex="A \times B"></span></td><td>A kreuz B</td><td>kartesisches Produkt: alle Paare</td></tr>
+            <tr><td><span class="tex" data-tex="|A|"></span></td><td>Betrag A</td><td>Anzahl der Elemente</td></tr>
+            <tr><td><span class="tex" data-tex="P(A)"></span></td><td>P von A</td><td>Wahrscheinlichkeit von A</td></tr>
+            <tr><td><span class="tex" data-tex="n!"></span></td><td>n Fakultät</td><td>n · (n − 1) · … · 1</td></tr>
+            <tr><td><span class="tex" data-tex="\binom{n}{k}"></span></td><td>n über k</td><td>Binomialkoeffizient</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================================ 10 QUIZ -->
+    <section class="chapter" id="quiz">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>10</b> Abschlussquiz</span>
+        <h2>Sitzt das Vorwissen?</h2>
+      </div>
+      <div data-quiz="final"></div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <div class="inner">
+    <p>Lernseite zu Statistik 1 (WS 2026/27), Teil B: Wahrscheinlichkeitstheorie. Alle Inhalte nach den Vorlesungsfolien B01-probspace und B02-combin.</p>
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
