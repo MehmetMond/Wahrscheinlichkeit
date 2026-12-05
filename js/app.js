@@ -162,40 +162,124 @@
     draw();
   }
 
-  /* ---------- σ-Algebra Schritt für Schritt ---------- */
+  /* ---------- σ-Algebra Schritt für Schritt (Aufbau wie der Median-Stepper der Lagemaße-Seite) ---------- */
   function initBuilder() {
     var box = $("#builder"); if (!box) return;
-    var LBL = { "1,2,3,4": "A", "1,2": "B", "1,2,3,4,5,6": "Ω", "5,6": "nicht A", "3,4,5,6": "nicht B", "": "leere Menge", "1,2,5,6": "B ∪ nicht A", "3,4": "A \\ B" };
-    var ST = [
-      { t: "Vorgegeben sind A = {1, 2, 3, 4} und B = {1, 2}.", add: [[1, 2, 3, 4], [1, 2]] },
-      { t: "Regel 1: Ω = {1, 2, 3, 4, 5, 6} muss drin sein.", add: [[1, 2, 3, 4, 5, 6]] },
-      { t: "Regel 2: Zu jedem Ereignis das Komplement. Nicht A = {5, 6}, nicht B = {3, 4, 5, 6}, nicht Ω = ∅.", add: [[5, 6], [3, 4, 5, 6], []] },
-      { t: "Regel 3: Vereinigungen bilden. {1, 2} ∪ {5, 6} = {1, 2, 5, 6} ist neu.", add: [[1, 2, 5, 6]] },
-      { t: "Regel 2 noch einmal: Das Komplement von {1, 2, 5, 6} ist {3, 4}. Auch neu.", add: [[3, 4]] },
-      { t: "Probe: Alle weiteren Vereinigungen und Komplemente sind schon da. Fertig, das ist die kleinste σ-Algebra!", add: [] }
+    var EXS = [
+      { id: "e1", html: "A = {1, 2, 3, 4}, B = {1, 2}", om: [1, 2, 3, 4, 5, 6], given: [{ s: [1, 2, 3, 4], n: "A" }, { s: [1, 2], n: "B" }] },
+      { id: "e2", html: "A = {1, 2}, B = {2}", om: [1, 2, 3, 4], given: [{ s: [1, 2], n: "A" }, { s: [2], n: "B" }] },
+      { id: "e3", html: "nur A = {2, 4, 6}", om: [1, 2, 3, 4, 5, 6], given: [{ s: [2, 4, 6], n: "A" }] }
     ];
-    var i = 0;
-    function draw() {
-      $("#b-steps").innerHTML = ST.slice(0, i + 1).map(function (s, j) {
-        return '<li class="' + (j < i ? "is-done" : "is-active") + '"><div>' + s.t + "</div></li>";
-      }).join("");
-      var all = [];
-      ST.slice(0, i + 1).forEach(function (s, j) { s.add.forEach(function (x) { all.push({ s: x, isNew: j === i }); }); });
-      all.sort(function (p, q) { return p.s.length - q.s.length || key(p.s).localeCompare(key(q.s)); });
-      $("#b-sets").innerHTML = all.map(function (o) {
-        var l = LBL[key(o.s)];
-        return '<span class="set-chip' + (o.isNew ? " is-new" : "") + '">' + plainSet(o.s) + (l ? "<small>" + l + "</small>" : "") + "</span>";
-      }).join("");
-      $("#b-count").textContent = all.length + (all.length === 1 ? " Ereignis" : " Ereignisse");
-      $("#b-blocks").hidden = i !== ST.length - 1;
-      $("#b-back").disabled = i === 0;
-      $("#b-next").disabled = i === ST.length - 1;
-      if (i === ST.length - 1) toast("8 Ereignisse, fertig! Yippie!");
+    var TITLES = ["Vorgegeben.", "Regel 1: Ω dazu.", "Regel 2: Komplemente dazu.", "Regel 3: Vereinigungen dazu.", "Regel 2 noch einmal.", "Prüfen, ob noch etwas fehlt."];
+    var TODO = [
+      "Die vorgegebenen Ereignisse kommen in die Kiste.",
+      "Ω muss immer drin sein.",
+      "Zu jedem Kasten kommt sein Komplement: alles aus Ω, was nicht drin ist.",
+      "Bilde Vereinigungen aus je zwei Kästen. Ist etwas Neues dabei?",
+      "Hat jeder neue Kasten schon sein Komplement?",
+      "Bringen „nicht“ und „oder“ jetzt noch etwas Neues?"
+    ];
+    var ex = EXS[0], steps = [], k = 0;
+    var showSet = function (s) { return s.length ? plainSet(s) : "∅ (leere Menge)"; };
+
+    function plan() {
+      var OM = ex.om, coll = [], have = {};
+      var add = function (s, name, list) {
+        var kk = key(s); if (have[kk]) return false;
+        have[kk] = true; var o = { s: s.slice().sort(function (a, b) { return a - b; }), n: name, step: steps.length };
+        coll.push(o); if (list) list.push(o); return true;
+      };
+      var comp = function (s) { return OM.filter(function (x) { return s.indexOf(x) < 0; }); };
+      var uni = function (a, b) { return OM.filter(function (x) { return a.indexOf(x) >= 0 || b.indexOf(x) >= 0; }); };
+      steps = [];
+      // Schritt 1: vorgegeben
+      var l = []; ex.given.forEach(function (g) { add(g.s, g.n, l); });
+      steps.push({ added: l, text: ex.given.map(function (g) { return g.n + " = " + plainSet(g.s); }).join(" und ") + (ex.given.length === 1 ? " kommt" : " kommen") + " in die Kiste." });
+      // Schritt 2: Ω
+      l = []; add(OM, "Ω", l);
+      steps.push({ added: l, text: "Ω = " + plainSet(OM) + " kommt dazu. Das ist ein einziger Kasten, das sichere Ereignis." });
+      // Schritt 3: Komplemente
+      l = []; var parts = [];
+      coll.slice().forEach(function (o) {
+        var c = comp(o.s), nm = o.n === "Ω" ? "leere Menge" : (o.n ? "nicht " + o.n : "");
+        if (add(c, nm, l)) parts.push((o.n === "Ω" ? "nicht Ω" : "nicht " + (o.n || plainSet(o.s))) + " = " + showSet(c));
+      });
+      steps.push({ added: l, text: parts.length ? parts.join(", ") + "." : "Alle Komplemente sind schon da." });
+      // Schritt 4: Vereinigungen
+      l = []; parts = [];
+      var snap = coll.slice();
+      snap.forEach(function (a, i) {
+        snap.slice(i + 1).forEach(function (b) {
+          var u = uni(a.s, b.s), nm = a.n && b.n && a.n.indexOf("∪") < 0 && b.n.indexOf("∪") < 0 && a.n !== "leere Menge" && b.n !== "leere Menge" ? a.n + " ∪ " + b.n : "";
+          if (add(u, nm, l)) parts.push(plainSet(a.s) + " ∪ " + plainSet(b.s) + " = " + plainSet(u) + " ist neu");
+        });
+      });
+      steps.push({ added: l, text: parts.length ? parts.join(", ") + ". Alle anderen Vereinigungen gibt es schon." : "Keine Vereinigung bringt etwas Neues. Alle gibt es schon." });
+      // Schritt 5: Komplemente der neuen Kästen
+      var fresh = l; l = []; parts = [];
+      fresh.forEach(function (o) {
+        var c = comp(o.s);
+        if (add(c, "", l)) parts.push("Das Komplement von " + plainSet(o.s) + " ist " + showSet(c) + ". Neu!");
+      });
+      steps.push({ added: l, text: parts.length ? parts.join(" ") : "Alle Komplemente sind schon da. Nichts Neues." });
+      // Schritt 6: Probe
+      var more = false;
+      coll.forEach(function (a) {
+        if (!have[key(comp(a.s))]) more = true;
+        coll.forEach(function (b) { if (!have[key(uni(a.s, b.s))]) more = true; });
+      });
+      steps.push({ added: [], text: more ? "Es kommt noch etwas dazu, also weiter mit Regel 2 und 3." : "Nichts Neues mehr. Fertig: Die kleinste σ-Algebra hat " + coll.length + " Ereignisse." });
+      return coll;
     }
-    $("#b-next").addEventListener("click", function () { if (i < ST.length - 1) { i++; draw(); } });
-    $("#b-back").addEventListener("click", function () { if (i > 0) { i--; draw(); } });
-    $("#b-reset").addEventListener("click", function () { i = 0; draw(); });
-    draw();
+    var all = plan();
+
+    function blocks() {
+      // Bausteine: Zahlen, die in genau denselben Kästen liegen, gehören zusammen
+      var sig = {}, order = [];
+      ex.om.forEach(function (x) {
+        var s = all.map(function (o) { return o.s.indexOf(x) >= 0 ? 1 : 0; }).join("");
+        if (!sig[s]) { sig[s] = []; order.push(s); }
+        sig[s].push(x);
+      });
+      return order.map(function (s) { return sig[s]; });
+    }
+
+    function render(anim) {
+      $("#b-steps").innerHTML = TITLES.map(function (t, i) {
+        var cls = i <= k ? "is-done" : (i === k + 1 ? "is-active" : "is-todo");
+        return '<li class="' + cls + '"><div class="sg-step"><strong>' + t + "</strong> " + (i <= k ? steps[i].text : TODO[i]) + "</div></li>";
+      }).join("");
+      var shown = all.filter(function (o) { return o.step <= k; });
+      shown.sort(function (p, q) { return p.s.length - q.s.length || key(p.s).localeCompare(key(q.s)); });
+      $("#b-sets").innerHTML = shown.map(function (o) {
+        var isNew = anim && o.step === k;
+        return '<span class="set-chip' + (o.step === k ? " is-new" : "") + (isNew ? "" : " no-anim") + '">' + plainSet(o.s) + (o.n ? "<small>" + o.n + "</small>" : "") + "</span>";
+      }).join("");
+      $("#b-count").textContent = shown.length + (shown.length === 1 ? " Ereignis" : " Ereignisse");
+      var fin = k === TITLES.length - 1, bl = blocks(), cls = ["b1", "b2", "b3", "b4", "b5", "b6"];
+      $("#sg-omega").innerHTML = ex.om.map(function (x) {
+        var bi = -1; bl.forEach(function (b, i) { if (b.indexOf(x) >= 0) bi = i; });
+        return '<span class="cell' + (fin ? " " + cls[bi % cls.length] : "") + '">' + x + "</span>";
+      }).join("");
+      var res = $("#b-blocks");
+      res.hidden = !fin;
+      if (fin) {
+        res.innerHTML = "<p><b>Fertig!</b> " + "𝒜 = {" + shown.map(function (o) { return o.s.length ? plainSet(o.s) : "∅"; }).join(", ") + "}</p>" +
+          '<p class="small">Der Trick: Die Zahlen zerfallen in ' + bl.length + " Bausteine, " + bl.map(plainSet).join(", ") +
+          " (farbig in Ω). Jedes Ereignis ist eine Auswahl dieser Bausteine, also gibt es 2" + ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶"][bl.length] + " = " + Math.pow(2, bl.length) + " Ereignisse (B02-combin, Folie 65).</p>";
+        if (anim) { replay(res, "fade-in"); toast(shown.length + " Ereignisse, fertig! Yippie!"); celebrate($("#b-next"), false); }
+      }
+      $("#b-back").disabled = k === 0;
+      var nx = $("#b-next");
+      nx.disabled = fin;
+      nx.classList.toggle("is-fin", fin);
+      nx.innerHTML = fin ? 'Fertig <span aria-hidden="true">✓</span>' : 'Weiter <span class="arrow" aria-hidden="true">→</span>';
+    }
+    seg($("#sg-ex"), EXS, ex.id, function (v) { ex = EXS.filter(function (e) { return e.id === v; })[0]; all = plan(); k = 0; render(false); });
+    $("#b-next").addEventListener("click", function () { if (k < TITLES.length - 1) { k++; render(true); } });
+    $("#b-back").addEventListener("click", function () { if (k > 0) { k--; render(false); } });
+    $("#b-reset").addEventListener("click", function () { k = 0; render(false); });
+    render(false);
   }
 
   /* ---------- Übung: Ereignisse anklicken ---------- */

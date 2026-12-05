@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=8">
-<link rel="stylesheet" href="css/wkeit.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/wkeit.css?v=9">
 <script>
   /* Theme vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
   try { var t = JSON.parse(localStorage.getItem("wkeit:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="js/app.js?v=8"></script>
+<script defer src="js/app.js?v=9"></script>
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -277,27 +277,29 @@
         <p>Daraus folgt: Auch <span class="tex" data-tex="\emptyset = \overline{\Omega}"></span> ist immer dabei, und mit De Morgan auch jeder Durchschnitt. Beispiele für σ-Algebren sind <span class="tex" data-tex="\{\emptyset, \Omega\}"></span>, <span class="tex" data-tex="\{\emptyset, A, \overline{A}, \Omega\}"></span> und die <b>Potenzmenge</b> <span class="tex" data-tex="\mathcal{P}(\Omega)"></span>, also alle Teilmengen (B01-probspace, Folie 26).</p>
       </div>
 
-      <div class="widget" id="builder">
+      <div class="widget sg" id="builder">
         <div class="w-head">
-          <h3>Die kleinste σ-Algebra Schritt für Schritt <span class="w-badge">zum Durchklicken</span></h3>
-          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3, 4, 5, 6\}"></span>, <span class="tex" data-tex="A = \{1, 2, 3, 4\}"></span>, <span class="tex" data-tex="B = \{1, 2\}"></span>. Du packst nur das dazu, was eine Regel erzwingt. Klick auf „Nächster Schritt“, neue Ereignisse sind gelb. Genauso gehst du bei Blatt 7, Aufgabe 28 vor.</p>
+          <h3>Kleinste σ-Algebra in 6 Schritten <span class="w-badge">Schritt für Schritt</span></h3>
+          <p class="w-sub">Wähl ein Beispiel und klick dich mit „Weiter“ durch. Links siehst du Ω und die Kiste 𝒜. Jeder Kasten in der Kiste ist <b>ein</b> Ereignis, also eine ganze Menge, auch wenn viele Zahlen drin sind. Neue Kästen sind gelb. Genauso gehst du bei Blatt 7, Aufgabe 28 vor.</p>
         </div>
-        <ol class="steps" id="b-steps"></ol>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem">
-          <span class="count-pill" id="b-count">0 Ereignisse</span>
-        </div>
-        <div class="sets" id="b-sets" aria-live="polite"></div>
-        <div id="b-blocks" hidden>
-          <p class="small"><b>Der Trick:</b> <i>A</i> und <i>B</i> zerschneiden Ω in drei Bausteine: {1, 2}, {3, 4} und {5, 6}. Jedes Ereignis besteht aus einigen davon, also gibt es <span class="tex" data-tex="2^3 = 8"></span> (B02-combin, Folie 65).</p>
-          <div class="omega-strip" style="margin-top:0.5rem">
-            <span class="cell b1">1</span><span class="cell b1">2</span><span class="cell b2">3</span><span class="cell b2">4</span><span class="cell b3">5</span><span class="cell b3">6</span>
+        <div class="w-controls"><div class="seg" id="sg-ex" role="group" aria-label="Beispiel wählen"></div></div>
+        <div class="sg-main">
+          <div class="sg-stage">
+            <span class="sg-label">Ergebnismenge Ω</span>
+            <div class="omega-strip" id="sg-omega"></div>
+            <span class="sg-label">Die Kiste 𝒜 <span class="count-pill" id="b-count"></span></span>
+            <div class="sets" id="b-sets" aria-live="polite"></div>
+          </div>
+          <div class="sg-right">
+            <ol class="steps sg-steps" id="b-steps"></ol>
+            <div class="w-controls sg-nav">
+              <button class="btn" id="b-back" type="button"><span aria-hidden="true">←</span> Zurück</button>
+              <button class="btn btn-primary sg-next" id="b-next" type="button">Weiter <span class="arrow" aria-hidden="true">→</span></button>
+              <button class="btn btn-ghost" id="b-reset" type="button">Neu starten</button>
+            </div>
           </div>
         </div>
-        <div class="chapter-foot">
-          <button class="btn btn-sm" id="b-back" type="button">← Zurück</button>
-          <button class="btn btn-sm btn-primary" id="b-next" type="button">Nächster Schritt →</button>
-          <button class="btn btn-sm btn-ghost" id="b-reset" type="button">Von vorn</button>
-        </div>
+        <div class="sg-result" id="b-blocks" hidden></div>
       </div>
 
       <div class="widget" id="pick">
