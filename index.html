@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=10">
-<link rel="stylesheet" href="css/wkeit.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/wkeit.css?v=12">
 <script>
   /* Theme vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
   try { var t = JSON.parse(localStorage.getItem("wkeit:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="js/app.js?v=10"></script>
+<script defer src="js/app.js?v=12"></script>
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -336,6 +336,19 @@
         <p class="gf-title">Grundformel: Axiome bei endlichem Ω (B01-probspace, Folie 29)</p>
         <p class="gf-text">normiert, nichtnegativ, additiv:</p>
         <div class="formula" data-tex="P(\Omega) = 1 \qquad P(A) \ge 0 \qquad P(A \cup B) = P(A) + P(B) \text{ für disjunkte } A, B" data-display></div>
+      </div>
+      <div class="callout callout-tip">
+        <p class="callout-title">So rechnest du P(A)</p>
+        <p>Bei fairer Münze oder fairem Würfel sind alle Ergebnisse gleich wahrscheinlich (Laplace-Experiment, Kapitel 7). Dann zählst du nur zweimal und teilst (B01-probspace, Folie 37):</p>
+        <div class="formula" data-tex="P(A) = \frac{|A|}{|\Omega|} = \frac{\text{Anzahl der Ergebnisse in } A}{\text{Anzahl aller Ergebnisse}}" data-display></div>
+        <p><b>Beispiel Würfel</b>, <i>A</i> = gerade = {2, 4, 6}:</p>
+        <ol class="steps">
+          <li><div>Alle Ergebnisse zählen: Ω = {1, 2, 3, 4, 5, 6}, also |Ω| = 6.</div></li>
+          <li><div>Die Ergebnisse in <i>A</i> zählen: {2, 4, 6}, also |<i>A</i>| = 3.</div></li>
+          <li><div>Teilen: <span class="tex" data-tex="P(A) = \tfrac{3}{6} = \tfrac{1}{2}"></span>.</div></li>
+        </ol>
+        <p>Genauso: <i>B</i> = höchstens 3 = {1, 2, 3} gibt <span class="tex" data-tex="P(B) = \tfrac{3}{6}"></span>, und <span class="tex" data-tex="A \cap B = \{2\}"></span> gibt <span class="tex" data-tex="P(A \cap B) = \tfrac{1}{6}"></span>. Diese Zahlen stecken in der Tabelle unten.</p>
+        <p class="small">Im Quiz ist P(A) manchmal schon vorgegeben, zum Beispiel P(A) = 0,3. Dann rechnest du nichts aus, sondern wendest nur die Regeln an.</p>
       </div>
       <div class="prose"><p>Aus den Axiomen folgen Regeln, die du dauernd brauchst. Die Beispiele sind mit dem Würfel gerechnet, <i>A</i> = gerade = {2, 4, 6}, <i>B</i> = höchstens 3 = {1, 2, 3} (Folie 41):</p></div>
       <div class="table-wrap">

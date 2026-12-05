@@ -395,8 +395,8 @@
   /* ---------- Quiz ---------- */
   var QUIZ = {
     mengen: [
-      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅ (leere Menge)"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
-      { q: "Ω = {1, 2, 3, 4, 5, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅ (leere Menge)", "{1, 2, 3, 4, 5, 6}"], a: 1, w: "Das Komplement von A ist alles aus Ω = {1, 2, 3, 4, 5, 6}, was nicht in A = {2, 4, 6} liegt. Übrig bleiben 1, 3 und 5." },
+      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅ (leere Menge)"], a: 0, w: ["A ∩ B heißt „A und B“: Welche Zahlen liegen in beiden Mengen?", "A = {1, 2, 3} und B = {3, 4}.", "Nur die 3 ist in beiden. Also A ∩ B = {3}."] },
+      { q: "Ω = {1, 2, 3, 4, 5, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅ (leere Menge)", "{1, 2, 3, 4, 5, 6}"], a: 1, w: ["Das Komplement Ā ist alles aus Ω, was nicht in A liegt.", "Ω = {1, 2, 3, 4, 5, 6}, davon liegen 2, 4 und 6 in A.", "Übrig bleiben 1, 3 und 5. Also Ā = {1, 3, 5}."] },
       { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0, w: "Sie haben kein gemeinsames Element, ihr Durchschnitt ist ∅ (B01-probspace, Folie 12)." },
       { q: "Würfel: Sind {1, 2} und {3, 4} komplementär?", o: ["ja", "nein"], a: 1, w: "Disjunkt sind sie, aber zusammen ergeben sie nicht Ω: 5 und 6 fehlen." },
       { q: "Würfel: Sind {1, 3, 5} und {2, 4, 6} komplementär?", o: ["ja", "nein"], a: 0, w: "Disjunkt und zusammen ganz Ω: Das eine ist genau das Komplement des anderen." },
@@ -408,22 +408,22 @@
       { q: "Welches Ereignis tritt immer ein?", o: ["∅ (leere Menge)", "Ω = {1, 2, 3, 4, 5, 6}", "{6}"], a: 1, w: "Ω ist das sichere Ereignis, ∅ das unmögliche (B01-probspace, Folie 23)." }
     ],
     wkeit: [
-      { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1, w: "P(nicht A) = 1 − P(A) = 0,7 (B01-probspace, Folie 31)." },
-      { q: "P(A) = 0,5, P(B) = 0,4, P(A ∩ B) = 0,2. Wie groß ist P(A ∪ B)?", o: ["0,9", "0,7", "0,2"], a: 1, w: "0,5 + 0,4 − 0,2 = 0,7. Der gemeinsame Teil darf nur einmal zählen (Folie 34)." },
+      { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1, w: ["Regel: P(Ā) = 1 − P(A) (B01-probspace, Folie 31).", "Einsetzen: P(Ā) = 1 − 0,3.", "Ausrechnen: P(Ā) = 0,7."] },
+      { q: "P(A) = 0,5, P(B) = 0,4, P(A ∩ B) = 0,2. Wie groß ist P(A ∪ B)?", o: ["0,9", "0,7", "0,2"], a: 1, w: ["Regel: P(A ∪ B) = P(A) + P(B) − P(A ∩ B) (B01-probspace, Folie 34).", "Einsetzen: P(A ∪ B) = 0,5 + 0,4 − 0,2.", "Erst addieren: 0,5 + 0,4 = 0,9. Dann abziehen: 0,9 − 0,2 = 0,7.", "Warum minus 0,2? Der gemeinsame Teil A ∩ B steckt schon in P(A) und in P(B). Ohne Abziehen wäre er doppelt gezählt."] },
       { q: "Wann darfst du P(A ∪ B) = P(A) + P(B) rechnen?", o: ["immer", "nur wenn A und B disjunkt sind", "nie"], a: 1, w: "Das ist die Additivität. Sie gilt für disjunkte Ereignisse (B01-probspace, Folie 29)." }
     ],
     kombi: [
       { q: "Lotto 6 aus 49: Welcher Fall ist das?", o: ["mit Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge egal"], a: 2, w: "Keine Kugel kommt zweimal, und die Reihenfolge der Ziehung ist egal: Binomialkoeffizient (B02-combin, Folie 64)." },
-      { q: "50 Personen geben sich alle die Hand. Wie oft werden Hände geschüttelt?", o: ["2500", "2450", "1225"], a: 2, w: "Jedes Paar einmal, Reihenfolge egal: 50 über 2 = 50 · 49 / 2 = 1225 (B02-combin, Folie 66)." },
+      { q: "50 Personen geben sich alle die Hand. Wie oft werden Hände geschüttelt?", o: ["2500", "2450", "1225"], a: 2, w: ["Jedes Paar gibt sich einmal die Hand: ohne Wiederholung, Reihenfolge egal. Also n über k (B02-combin, Folie 63 und 66).", "Einsetzen: 50 über 2 = (50 · 49) / (2 · 1).", "Ausrechnen: 2450 / 2 = 1225."] },
       { q: "Wie viel ist 0! ?", o: ["0", "1"], a: 1, w: "0! = 1 ist so festgelegt, damit n!/(n − n)! = n! stimmt (B02-combin, Folie 57 und 59)." }
     ],
     final: [
       { q: "Woraus besteht ein Wahrscheinlichkeitsraum?", o: ["Mittelwert, Varianz, n", "Ergebnismenge, σ-Algebra, Wahrscheinlichkeitsmaß", "A, B und C"], a: 1, w: "⟨Ω, 𝒜, P⟩ (B01-probspace, Folie 17 und 30)." },
       { q: "A ist ein Ereignis, nicht ∅ und nicht Ω. Wie viele Ereignisse hat die kleinste σ-Algebra, die A enthält?", o: ["2", "4", "8"], a: 1, w: "{∅, A, nicht A, Ω} (B01-probspace, Folie 26)." },
-      { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2, w: "{K, Z} × {K, Z} hat 2 · 2 = 4 Paare (B01-probspace, Folie 42)." },
-      { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2, w: "3 günstige von 6 möglichen Fällen (B01-probspace, Folie 41)." },
+      { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2, w: ["Ω = {K, Z} × {K, Z}, also alle Paare aus erstem und zweitem Wurf (B01-probspace, Folie 42).", "Anzahl: 2 · 2 = 4 (B02-combin, Folie 50).", "Die 4 Paare: (K, K), (K, Z), (Z, K), (Z, Z)."] },
+      { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2, w: ["Formel: P(A) = |A| / |Ω| (B01-probspace, Folie 37).", "Alle Ergebnisse: Ω = {1, 2, 3, 4, 5, 6}, also |Ω| = 6.", "Gerade: A = {2, 4, 6}, also |A| = 3.", "Teilen: P(A) = 3/6 = 1/2."] },
       { q: "Zwei Würfel, Ω = Augensumme {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1, w: "Die Summen sind nicht gleich wahrscheinlich: 7 hat 6/36, 2 nur 1/36 (B01-probspace, Folie 46)." },
-      { q: "3 rote und 2 grüne Kugeln: Wie viele Anordnungen gibt es?", o: ["10", "60", "120"], a: 0, w: "5!/(3! · 2!) = 10. Man wählt die 3 Plätze der roten Kugeln (B02-combin, Folie 68)." },
+      { q: "3 rote und 2 grüne Kugeln: Wie viele Anordnungen gibt es?", o: ["10", "60", "120"], a: 0, w: ["Formel: n! / (n_R! · n_G!) mit n = 5, n_R = 3, n_G = 2 (B02-combin, Folie 68).", "Einsetzen: 5! / (3! · 2!) = 120 / (6 · 2).", "Ausrechnen: 120 / 12 = 10."] },
       { q: "Welcher R-Befehl zieht mit Zurücklegen?", o: ["sample(1:6, 3)", "sample(1:6, 3, replace = TRUE)", "choose(6, 3)"], a: 1, w: "replace = TRUE heißt mit Zurücklegen (B02-combin, Folie 74)." }
     ]
   };
@@ -490,7 +490,11 @@
       var q = qs[i], id = qel.getAttribute("data-id");
       function showRight() {
         $$("button", qel).forEach(function (b) { if (+b.getAttribute("data-j") === q.a) b.classList.add("is-ok"); });
-        var why = $(".q-why", qel); why.textContent = "Richtig! " + q.w; why.hidden = false;
+        var why = $(".q-why", qel); why.classList.add("is-ok");
+        if (Array.isArray(q.w)) {
+          why.innerHTML = "<b>Richtig! So rechnest du:</b><ol class=\"why-steps\">" + q.w.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>";
+        } else { why.innerHTML = "<b>Richtig!</b> " + q.w; }
+        why.hidden = false;
       }
       if (solved[id]) showRight();
       $$("button", qel).forEach(function (b) {
@@ -508,7 +512,7 @@
             }
           } else {
             b.classList.add("is-miss"); replay(b, "shake");
-            why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
+            why.classList.remove("is-ok"); why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
           }
         });
       });
