@@ -53,8 +53,9 @@
       <li><a href="#wkeit"><span class="no"><span>5</span></span>Wahrscheinlichkeitsmaß</a></li>
       <li><a href="#laplace"><span class="no"><span>6</span></span>Laplace</a></li>
       <li><a href="#kombi"><span class="no"><span>7</span></span>Kombinatorik</a></li>
-      <li><a href="#zeichen"><span class="no"><span>8</span></span>Zeichen</a></li>
-      <li><a href="#quiz"><span class="no"><span>9</span></span>Quiz</a></li>
+      <li><a href="#r"><span class="no"><span>8</span></span>R-Befehle</a></li>
+      <li><a href="#zeichen"><span class="no"><span>9</span></span>Zeichen</a></li>
+      <li><a href="#quiz"><span class="no"><span>10</span></span>Quiz</a></li>
     </ol>
   </nav>
 
@@ -65,6 +66,7 @@
       <div class="hero-text">
         <p class="eyebrow">Statistik 1 · Teil B</p>
         <h1>Wahrschein&shy;lichkeit <span class="mark">üben</span></h1>
+        <p class="lead">Interaktive Übungen zu Mengen, Ereignissen, σ-Algebra, Laplace und Kombinatorik. Probier alles aus: Ereignisse wählen, Schritte durchklicken, selbst zählen.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#mengen">Los geht’s <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn" href="#quiz">Quiz</a>
@@ -95,6 +97,7 @@
               <tr><td><span class="tex" data-tex="A \cap B"></span></td><td>und</td></tr>
               <tr><td><span class="tex" data-tex="A \setminus B"></span></td><td>ohne</td></tr>
               <tr><td><span class="tex" data-tex="\overline{A}"></span></td><td>nicht</td></tr>
+              <tr><td><span class="tex" data-tex="A \triangle B"></span></td><td>entweder oder (symmetrische Differenz)</td></tr>
               <tr><td><span class="tex" data-tex="A \subseteq B"></span></td><td>Teilmenge</td></tr>
             </tbody>
           </table>
@@ -104,14 +107,17 @@
       <div class="widget" id="lab">
         <div class="w-head">
           <h3>Mengen-Labor</h3>
-          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3, 4, 5, 6\}"></span></p>
+          <p class="w-sub">Einmal würfeln, <span class="tex" data-tex="\Omega = \{1, 2, 3, 4, 5, 6\}"></span>. Wähl A, B und eine Operation. Die Würfel im Ergebnis springen hoch, im Venn-Diagramm wird dieselbe Fläche gelb.</p>
         </div>
         <div class="w-controls" style="display:grid;gap:0.6rem">
           <div class="ctrl-row"><span class="l-a">A</span><div class="seg" id="lab-a"></div></div>
           <div class="ctrl-row"><span class="l-b">B</span><div class="seg" id="lab-b"></div></div>
           <div class="ctrl-row"><span class="l-op">Operation</span><div class="seg" id="lab-op"></div></div>
         </div>
-        <div class="dice" id="lab-dice" aria-live="polite"></div>
+        <div class="lab-views">
+          <div class="dice" id="lab-dice" aria-live="polite"></div>
+          <svg id="lab-venn" viewBox="0 0 240 150" role="img" aria-label="Venn-Diagramm von A und B"></svg>
+        </div>
         <div class="w-out">
           <p class="result-line" id="lab-res"></p>
           <p class="result-words" id="lab-words"></p>
@@ -119,10 +125,20 @@
       </div>
 
       <div class="grundformel">
-        <p class="gf-title">Grundformel: De Morgan</p>
+        <p class="gf-title">Grundformel: Rechengesetze</p>
+        <p class="gf-text">De Morgan:</p>
         <div class="formula" data-tex="\overline{A \cup B} = \overline{A} \cap \overline{B} \qquad \overline{A \cap B} = \overline{A} \cup \overline{B}" data-display></div>
-        <p class="gf-text">disjunkt:</p>
+        <p class="gf-text">Distributivität:</p>
+        <div class="formula" data-tex="(A \cup B) \cap C = (A \cap C) \cup (B \cap C) \qquad (A \cap B) \cup C = (A \cup C) \cap (B \cup C)" data-display></div>
+      </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: disjunkt und komplementär</p>
+        <p class="gf-text">disjunkt: kein gemeinsames Element</p>
         <div class="formula" data-tex="A \cap B = \emptyset" data-display></div>
+        <p class="gf-text">komplementär: disjunkt und zusammen ganz Ω</p>
+        <div class="formula" data-tex="A \cap B = \emptyset \;\text{ und }\; A \cup B = \Omega, \;\text{ also }\; B = \overline{A}" data-display></div>
+        <p class="gf-text">paarweise disjunkt: je zwei sind disjunkt. Gegenbeispiel:</p>
+        <div class="formula" data-tex="A = \{a, b\},\; B = \{b, c\},\; C = \{a, c\}: \quad A \cap B \cap C = \emptyset, \;\text{ aber }\; A \cap B = \{b\}" data-display></div>
       </div>
       <div data-quiz="mengen"></div>
     </section>
@@ -133,6 +149,7 @@
         <span class="chapter-no"><b>2</b> Kartesisches Produkt</span>
         <h2>Reihenfolge zählt</h2>
       </div>
+      <p>Zweimal Münze werfen: alle Paare aus erstem und zweitem Wurf.</p>
       <div class="table-wrap" style="max-width:360px">
         <table class="t prod">
           <thead><tr><th></th><th>K</th><th>Z</th></tr></thead>
@@ -154,6 +171,7 @@
         <span class="chapter-no"><b>3</b> Ereignisse</span>
         <h2>Einmal würfeln</h2>
       </div>
+      <p>Die Begriffe am Würfel:</p>
       <div class="table-wrap">
         <table class="t">
           <tbody>
@@ -163,6 +181,16 @@
             <tr><th>Elementarereignis</th><td><span class="tex" data-tex="\{6\}"></span></td></tr>
             <tr><th>sicheres Ereignis</th><td><span class="tex" data-tex="\Omega"></span></td></tr>
             <tr><th>unmögliches Ereignis</th><td><span class="tex" data-tex="\emptyset"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ω hängt von der Frage ab, Beispiele aus der Psychologie:</p>
+      <div class="table-wrap">
+        <table class="t">
+          <tbody>
+            <tr><th>Signal entdeckt? nur richtig/falsch</th><td><span class="tex" data-tex="\Omega_1 = \{r, f\}"></span></td></tr>
+            <tr><th>Signal entdeckt? Reiz und Antwort</th><td><span class="tex" data-tex="\Omega_2 = \{s, n\} \times \{+, -\}"></span></td></tr>
+            <tr><th>10 Testaufgaben gelöst oder nicht</th><td><span class="tex" data-tex="\Omega = P \times \{+, -\}^{10}"></span></td></tr>
           </tbody>
         </table>
       </div>
@@ -180,19 +208,21 @@
         <div class="formula" data-tex="1.\;\; \Omega \in \mathcal{A}" data-display></div>
         <div class="formula" data-tex="2.\;\; A \in \mathcal{A} \;\Rightarrow\; \overline{A} \in \mathcal{A}" data-display></div>
         <div class="formula" data-tex="3.\;\; A_1, A_2, \ldots \in \mathcal{A} \;\Rightarrow\; A_1 \cup A_2 \cup \ldots \in \mathcal{A}" data-display></div>
+        <p class="gf-text">Das σ: auch abzählbar unendlich viele Vereinigungen. Eine Mengenalgebra verlangt nur A ∪ B.</p>
       </div>
 
       <div class="widget" id="builder">
         <div class="w-head">
           <h3>Kleinste σ-Algebra</h3>
-          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, \ldots, 5\},\; A = \{1, 2, 3\},\; B = \{3\}"></span></p>
+          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, \ldots, 6\},\; A = \{1, 2, 3, 4\},\; B = \{1, 2\}"></span>. Klick auf Weiter: Jede Regel bringt Ereignisse dazu, neue sind gelb.</p>
         </div>
         <ol class="steps" id="b-steps"></ol>
         <div><span class="count-pill" id="b-count">0</span></div>
         <div class="sets" id="b-sets" aria-live="polite"></div>
         <div id="b-blocks" hidden>
+          <p class="small">Drei Bausteine: {1, 2}, {3, 4}, {5, 6}. Jedes Ereignis ist eine Auswahl davon, also 2³ = 8.</p>
           <div class="omega-strip">
-            <span class="cell b2">1</span><span class="cell b2">2</span><span class="cell b1">3</span><span class="cell b3">4</span><span class="cell b3">5</span>
+            <span class="cell b1">1</span><span class="cell b1">2</span><span class="cell b2">3</span><span class="cell b2">4</span><span class="cell b3">5</span><span class="cell b3">6</span>
           </div>
         </div>
         <div class="chapter-foot">
@@ -205,7 +235,7 @@
       <div class="widget" id="pick">
         <div class="w-head">
           <h3>Jetzt du</h3>
-          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3\}"></span>, kleinste σ-Algebra mit <span class="tex" data-tex="\{1\}"></span></p>
+          <p class="w-sub"><span class="tex" data-tex="\Omega = \{1, 2, 3\}"></span>. Klick alle Ereignisse an, die in die kleinste σ-Algebra mit <span class="tex" data-tex="\{1\}"></span> gehören, dann Prüfen.</p>
         </div>
         <div class="pick-grid" id="pick-grid"></div>
         <div class="chapter-foot">
@@ -248,6 +278,7 @@
       <div class="grundformel">
         <p class="gf-title">Grundformel: Laplace-Wahrscheinlichkeit</p>
         <div class="formula" data-tex="P(A) = \frac{|A|}{|\Omega|}" data-display></div>
+        <p class="gf-text">wenn Ω endlich ist und alle Ergebnisse gleich wahrscheinlich sind</p>
       </div>
     </section>
 
@@ -258,20 +289,20 @@
         <h2>k aus n</h2>
       </div>
       <div class="widget" id="kalk">
-        <div class="w-head"><h3>Kombinatorik-Rechner</h3></div>
+        <div class="w-head"><h3>Kombinatorik-Rechner</h3><p class="w-sub">Wähl Wiederholung und Reihenfolge, gib n und k ein. Das passende Feld leuchtet auf, darunter steht das Ergebnis.</p></div>
         <div class="w-controls">
           <div class="field">Wiederholung? <div class="seg" id="k-wdh"><button type="button" data-v="1">mit</button><button type="button" data-v="0">ohne</button></div></div>
           <div class="field">Reihenfolge? <div class="seg" id="k-rf"><button type="button" data-v="1">wichtig</button><button type="button" data-v="0">egal</button></div></div>
         </div>
         <div class="w-controls">
-          <label class="field" for="k-n"><i>n</i> =</label><input class="num-input" id="k-n" type="number" min="1" max="200" value="26" inputmode="numeric">
-          <label class="field" for="k-k"><i>k</i> =</label><input class="num-input" id="k-k" type="number" min="0" max="200" value="3" inputmode="numeric">
+          <label class="field" for="k-n"><i>n</i> =</label><input class="num-input" id="k-n" type="number" min="1" max="200" value="3" inputmode="numeric">
+          <label class="field" for="k-k"><i>k</i> =</label><input class="num-input" id="k-k" type="number" min="0" max="200" value="2" inputmode="numeric">
         </div>
         <div class="four" id="k-four">
           <span class="hd corner"></span><span class="hd">Reihenfolge wichtig</span><span class="hd">Reihenfolge egal</span>
           <span class="hd rowhd">mit Wiederholung</span>
           <div class="cellk" data-c="11"><div class="formula" data-tex="n^k"></div></div>
-          <div class="cellk" data-c="10"><div class="formula" data-tex="\binom{n-1+k}{k}"></div></div>
+          <div class="cellk" data-c="10"><div class="formula" data-tex="\binom{n-1+k}{k}"></div><span class="nm">k Kugeln und n − 1 Trennstriche anordnen</span></div>
           <span class="hd rowhd">ohne Wiederholung</span>
           <div class="cellk" data-c="01"><div class="formula" data-tex="\frac{n!}{(n-k)!}"></div></div>
           <div class="cellk" data-c="00"><div class="formula" data-tex="\binom{n}{k} = \frac{n!}{k!\,(n-k)!}"></div></div>
@@ -280,13 +311,16 @@
           <div class="formula" id="k-calc"></div>
           <p class="big-result" id="k-res" aria-live="polite"></p>
           <p class="small muted" id="k-note"></p>
+          <div id="k-enum"></div>
         </div>
         <div class="w-controls">
-          <button class="chip" type="button" data-ex="init">Initialen</button>
+          <span class="small muted">Beispiele:</span>
+          <button class="chip" type="button" data-ex="abc">2 aus {a, b, c}</button>
           <button class="chip" type="button" data-ex="toto">Toto</button>
           <button class="chip" type="button" data-ex="pferd">Pferderennen</button>
           <button class="chip" type="button" data-ex="lotto">Lotto</button>
-          <button class="chip" type="button" data-ex="klausur">6 von 12</button>
+          <button class="chip" type="button" data-ex="hand">Handschlag</button>
+          <button class="chip" type="button" data-ex="kugeln">3 rot, 2 grün</button>
           <button class="chip" type="button" data-ex="wuerfel">3 Würfel</button>
         </div>
       </div>
@@ -294,15 +328,39 @@
         <p class="gf-title">Grundformel: Fakultät</p>
         <div class="formula" data-tex="m! = m \cdot (m-1) \cdot \ldots \cdot 1 \qquad 0! = 1" data-display></div>
       </div>
+      <div class="grundformel">
+        <p class="gf-title">Grundformel: rote und grüne Kugeln anordnen</p>
+        <div class="formula" data-tex="\binom{n}{n_R} = \frac{n!}{n_R!\; n_G!} \qquad n = n_R + n_G" data-display></div>
+        <p class="gf-text">Man wählt nur die Plätze der roten Kugeln aus, z. B. 3 rot, 2 grün: 10 Anordnungen.</p>
+      </div>
       <div data-quiz="kombi"></div>
+    </section>
+
+    <!-- ================================================================ 8 R -->
+    <section class="chapter" id="r">
+      <div class="chapter-head">
+        <span class="chapter-no"><b>8</b> R-Befehle</span>
+        <h2>Zählen und ziehen in R</h2>
+      </div>
+      <div class="widget">
+        <div class="w-head"><h3>Die Befehle von den Folien</h3><p class="w-sub">Was nach # steht, ist ein Kommentar. Bei sample() kommt jedes Mal etwas anderes heraus.</p></div>
+<pre class="rcode"><code>factorial(6)                     # 6! = 720
+choose(6, 4)                     # 6 über 4 = 15
+sample(1:5, 3)                   # 3 aus 5 ziehen, ohne Zurücklegen
+sample(1:5, 3, replace = TRUE)   # 3 aus 5 ziehen, mit Zurücklegen
+sort(sample(1:5, 3))             # sortieren: Reihenfolge egal
+sample(1:5)                      # alle 5 in zufälliger Reihenfolge
+replicate(4, sample(1:6, 1))     # die Ziehung 4-mal wiederholen</code></pre>
+      </div>
     </section>
 
     <!-- ================================================================ 8 ZEICHEN -->
     <section class="chapter" id="zeichen">
       <div class="chapter-head">
-        <span class="chapter-no"><b>8</b> Zeichen</span>
+        <span class="chapter-no"><b>9</b> Zeichen</span>
         <h2>Spickzettel</h2>
       </div>
+      <p>Alle Zeichen von diesem Thema auf einen Blick.</p>
       <div class="table-wrap">
         <table class="t cheat">
           <tbody>
@@ -312,6 +370,7 @@
             <tr><td><span class="tex" data-tex="A \cap B"></span></td><td>und</td></tr>
             <tr><td><span class="tex" data-tex="A \setminus B"></span></td><td>ohne</td></tr>
             <tr><td><span class="tex" data-tex="\overline{A}"></span></td><td>nicht</td></tr>
+            <tr><td><span class="tex" data-tex="A \triangle B"></span></td><td>entweder oder</td></tr>
             <tr><td><span class="tex" data-tex="\emptyset"></span></td><td>leere Menge</td></tr>
             <tr><td><span class="tex" data-tex="\Omega"></span></td><td>Ergebnismenge</td></tr>
             <tr><td><span class="tex" data-tex="\omega"></span></td><td>Ergebnis</td></tr>
@@ -319,7 +378,7 @@
             <tr><td><span class="tex" data-tex="\mathcal{P}(\Omega)"></span></td><td>Potenzmenge</td></tr>
             <tr><td><span class="tex" data-tex="(a, b)"></span></td><td>Tupel</td></tr>
             <tr><td><span class="tex" data-tex="A \times B"></span></td><td>kartesisches Produkt</td></tr>
-            <tr><td><span class="tex" data-tex="|A|"></span></td><td>Anzahl</td></tr>
+            <tr><td><span class="tex" data-tex="|A|"></span></td><td>Kardinalität: Anzahl der Elemente</td></tr>
             <tr><td><span class="tex" data-tex="n!"></span></td><td>Fakultät</td></tr>
             <tr><td><span class="tex" data-tex="\binom{n}{k}"></span></td><td>n über k</td></tr>
           </tbody>
@@ -330,7 +389,7 @@
     <!-- ================================================================ 9 QUIZ -->
     <section class="chapter" id="quiz">
       <div class="chapter-head">
-        <span class="chapter-no"><b>9</b> Quiz</span>
+        <span class="chapter-no"><b>10</b> Quiz</span>
         <h2>Abschlussquiz</h2>
       </div>
       <div data-quiz="final"></div>

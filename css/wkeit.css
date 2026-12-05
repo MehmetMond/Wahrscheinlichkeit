@@ -49,6 +49,25 @@
 .result-line > span:last-child { color: var(--c-mod-ink); }
 .result-words { color: var(--ink-2); }
 
+/* ---------- Venn-Diagramm im Labor ---------- */
+.lab-views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 1rem; align-items: center; }
+@media (max-width: 700px) { .lab-views { grid-template-columns: minmax(0, 1fr); } }
+#lab-venn { width: 100%; max-width: 300px; height: auto; display: block; }
+#lab-venn .vr { fill: transparent; transition: fill 200ms ease; }
+#lab-venn .vr.on { fill: color-mix(in srgb, var(--c-mod) 55%, transparent); }
+#lab-venn .v-frame { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+#lab-venn .v-a { fill: none; stroke: var(--c-med); stroke-width: 2.5; }
+#lab-venn .v-b { fill: none; stroke: var(--c-q); stroke-width: 2.5; }
+#lab-venn .v-t { font-family: var(--font-math); font-size: 17px; font-style: italic; fill: var(--muted); }
+#lab-venn .v-ta { fill: var(--c-med-ink); }
+#lab-venn .v-tb { fill: var(--c-q-ink); }
+
+/* ---------- Auflistung im Rechner, R-Code ---------- */
+.enum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.4rem; }
+.enum .set-chip { font-size: 0.98rem; padding: 0.2rem 0.55rem; }
+pre.rcode { margin: 0; overflow-x: auto; padding: 0.8rem 1rem; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--rule); font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.6; }
+pre.rcode code { background: none; border: 0; padding: 0; font-size: inherit; }
+
 /* ---------- Mengen-Chips (σ-Algebra) ---------- */
 .sets { display: flex; flex-wrap: wrap; gap: 8px; min-height: 46px; }
 .set-chip {

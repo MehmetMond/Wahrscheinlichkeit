@@ -107,20 +107,39 @@
       { id: "sechs", html: "eine 6", s: [6] }
     ];
     var inn = function (s, x) { return s.indexOf(x) >= 0; };
+    /* r(inA, inB): liegt ein Element mit dieser Zugehörigkeit im Ergebnis? */
     var OPS = [
-      { id: "A", html: "A", t: "A", w: "A", f: function (a) { return a; } },
-      { id: "B", html: "B", t: "B", w: "B", f: function (a, b) { return b; } },
-      { id: "or", html: "A ∪ B", t: "A \\cup B", w: "A oder B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) || inn(b, x); }); } },
-      { id: "and", html: "A ∩ B", t: "A \\cap B", w: "A und B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && inn(b, x); }); } },
-      { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A ohne B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && !inn(b, x); }); } },
-      { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B ohne A", f: function (a, b) { return OM.filter(function (x) { return inn(b, x) && !inn(a, x); }); } },
-      { id: "na", html: "nicht A", t: "\\overline{A}", w: "nicht A", f: function (a) { return OM.filter(function (x) { return !inn(a, x); }); } },
-      { id: "nb", html: "nicht B", t: "\\overline{B}", w: "nicht B", f: function (a, b) { return OM.filter(function (x) { return !inn(b, x); }); } }
+      { id: "A", html: "A", t: "A", w: "A", r: function (x) { return x; } },
+      { id: "B", html: "B", t: "B", w: "B", r: function (x, y) { return y; } },
+      { id: "or", html: "A ∪ B", t: "A \\cup B", w: "A oder B", r: function (x, y) { return x || y; } },
+      { id: "and", html: "A ∩ B", t: "A \\cap B", w: "A und B", r: function (x, y) { return x && y; } },
+      { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A ohne B", r: function (x, y) { return x && !y; } },
+      { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B ohne A", r: function (x, y) { return y && !x; } },
+      { id: "sym", html: "A △ B", t: "A \\triangle B", w: "entweder A oder B", r: function (x, y) { return x !== y; } },
+      { id: "na", html: "nicht A", t: "\\overline{A}", w: "nicht A", r: function (x) { return !x; } },
+      { id: "nb", html: "nicht B", t: "\\overline{B}", w: "nicht B", r: function (x, y) { return !y; } }
     ];
     var st = { a: "gerade", b: "klein", op: "and" };
     var find = function (arr, id) { return arr.filter(function (x) { return x.id === id; })[0]; };
+    var CA = '<circle cx="95" cy="75" r="50"/>', CB = '<circle cx="145" cy="75" r="50"/>';
+    function venn(op) {
+      var on = function (x, y) { return op.r(x, y) ? "vr on" : "vr"; };
+      $("#lab-venn").innerHTML =
+        '<defs><clipPath id="vcA">' + CA + '</clipPath>' +
+        '<mask id="vmA"><rect width="240" height="150" fill="#fff"/><circle cx="95" cy="75" r="50" fill="#000"/></mask>' +
+        '<mask id="vmB"><rect width="240" height="150" fill="#fff"/><circle cx="145" cy="75" r="50" fill="#000"/></mask></defs>' +
+        '<g mask="url(#vmA)"><rect class="' + on(false, false) + '" x="4" y="4" width="232" height="142" rx="12" mask="url(#vmB)"/></g>' +
+        '<circle class="' + on(true, false) + '" cx="95" cy="75" r="50" mask="url(#vmB)"/>' +
+        '<circle class="' + on(false, true) + '" cx="145" cy="75" r="50" mask="url(#vmA)"/>' +
+        '<circle class="' + on(true, true) + '" cx="145" cy="75" r="50" clip-path="url(#vcA)"/>' +
+        '<rect class="v-frame" x="4" y="4" width="232" height="142" rx="12"/>' +
+        '<circle class="v-a" cx="95" cy="75" r="50"/><circle class="v-b" cx="145" cy="75" r="50"/>' +
+        '<text class="v-t v-ta" x="52" y="30">A</text><text class="v-t v-tb" x="180" y="30">B</text><text class="v-t" x="14" y="24">Ω</text>';
+    }
     function draw() {
-      var A = find(EV, st.a).s, B = find(EV, st.b).s, op = find(OPS, st.op), R = op.f(A, B);
+      var A = find(EV, st.a).s, B = find(EV, st.b).s, op = find(OPS, st.op);
+      var R = OM.filter(function (n) { return op.r(inn(A, n), inn(B, n)); });
+      venn(op);
       $("#lab-dice").innerHTML = OM.map(function (n) {
         var marks = (inn(A, n) ? '<span class="mk mk-a">A</span>' : "") + (inn(B, n) ? '<span class="mk mk-b">B</span>' : "");
         return '<span class="die-wrap">' + dieHtml(n, inn(R, n) ? "is-res" : "is-out") + '<span class="marks">' + marks + "</span></span>";
@@ -144,14 +163,14 @@
   /* ---------- σ-Algebra Schritt für Schritt ---------- */
   function initBuilder() {
     var box = $("#builder"); if (!box) return;
-    var LBL = { "1,2,3": "A", "3": "B", "1,2,3,4,5": "Ω", "4,5": "nicht A", "1,2,4,5": "nicht B", "": "", "3,4,5": "B ∪ nicht A", "1,2": "A \\ B" };
+    var LBL = { "1,2,3,4": "A", "1,2": "B", "1,2,3,4,5,6": "Ω", "5,6": "nicht A", "3,4,5,6": "nicht B", "": "", "1,2,5,6": "B ∪ nicht A", "3,4": "A \\ B" };
     var ST = [
-      { t: "Gegeben: A, B", add: [[1, 2, 3], [3]] },
-      { t: "Regel 1: Ω", add: [[1, 2, 3, 4, 5]] },
-      { t: "Regel 2: Komplemente", add: [[4, 5], [1, 2, 4, 5], []] },
-      { t: "Regel 3: {3} ∪ {4, 5}", add: [[3, 4, 5]] },
-      { t: "Regel 2: Komplement von {3, 4, 5}", add: [[1, 2]] },
-      { t: "Fertig", add: [] }
+      { t: "Gegeben: A = {1, 2, 3, 4} und B = {1, 2}", add: [[1, 2, 3, 4], [1, 2]] },
+      { t: "Regel 1: Ω kommt dazu", add: [[1, 2, 3, 4, 5, 6]] },
+      { t: "Regel 2: alle Komplemente kommen dazu", add: [[5, 6], [3, 4, 5, 6], []] },
+      { t: "Regel 3: {1, 2} ∪ {5, 6} = {1, 2, 5, 6} ist neu", add: [[1, 2, 5, 6]] },
+      { t: "Regel 2: Komplement von {1, 2, 5, 6} = {3, 4} ist neu", add: [[3, 4]] },
+      { t: "Nichts Neues mehr: fertig, 8 Ereignisse", add: [] }
     ];
     var i = 0;
     function draw() {
@@ -222,21 +241,43 @@
     var box = $("#kalk"); if (!box) return;
     var st = { wdh: "1", rf: "1" };
     var EX = {
-      init: { wdh: "1", rf: "1", n: 26, k: 3 },
+      abc: { wdh: "1", rf: "1", n: 3, k: 2 },
       toto: { wdh: "1", rf: "1", n: 3, k: 11 },
       pferd: { wdh: "0", rf: "1", n: 12, k: 5 },
       lotto: { wdh: "0", rf: "0", n: 49, k: 6 },
-      klausur: { wdh: "0", rf: "0", n: 12, k: 6 },
+      hand: { wdh: "0", rf: "0", n: 50, k: 2 },
+      kugeln: { wdh: "0", rf: "0", n: 5, k: 3 },
       wuerfel: { wdh: "1", rf: "0", n: 6, k: 3 }
     };
+    /* Alle Auswahlen auflisten (nur bei kleinen n, k), Schreibweise wie Folie 53 */
+    function listAll(n, k, wdh, rf) {
+      var L = "abcdefgh".split("").slice(0, n), out = [];
+      (function rec(cur, start) {
+        if (cur.length === k) { out.push(cur.slice()); return; }
+        for (var j = rf ? 0 : start; j < n; j++) {
+          if (!wdh && cur.indexOf(j) >= 0) continue;
+          cur.push(j); rec(cur, wdh ? j : j + 1); cur.pop();
+        }
+      })([], 0);
+      var open = rf ? "(" : (wdh ? "[" : "{"), close = rf ? ")" : (wdh ? "]" : "}");
+      return out.map(function (c) { return open + c.map(function (j) { return L[j]; }).join(", ") + close; });
+    }
     var note = "";
     function setSeg(id, v) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); }
     function draw() {
       var n = parseInt($("#k-n").value, 10), k = parseInt($("#k-k").value, 10);
       $$("#k-four .cellk").forEach(function (c) { c.classList.toggle("is-on", c.getAttribute("data-c") === st.wdh + st.rf); });
-      var res = $("#k-res"), calc = $("#k-calc");
+      var res = $("#k-res"), calc = $("#k-calc"), en = $("#k-enum");
+      en.innerHTML = "";
       if (!(n >= 1 && n <= 200 && k >= 0 && k <= 200)) { res.textContent = "Bitte n zwischen 1 und 200 und k zwischen 0 und 200."; calc.textContent = ""; return; }
       if (st.wdh === "0" && k > n) { res.textContent = "Ohne Wiederholung geht k ≤ n."; calc.textContent = ""; return; }
+      if (n <= 8 && k >= 1 && k <= 4) {
+        var items = listAll(n, k, st.wdh === "1", st.rf === "1");
+        if (items.length <= 60) {
+          en.innerHTML = '<p class="small muted">Alle Auswahlen aus {' + "abcdefgh".slice(0, n).split("").join(", ") + "}:</p>" +
+            '<div class="enum">' + items.map(function (x) { return '<span class="set-chip">' + x + "</span>"; }).join("") + "</div>";
+        }
+      }
       var r, t;
       if (st.wdh === "1" && st.rf === "1") { r = BigInt(n) ** BigInt(k); t = n + "^{" + k + "}"; }
       else if (st.wdh === "0" && st.rf === "1") { r = fact(n) / fact(n - k); t = "\\frac{" + n + "!}{(" + n + "-" + k + ")!} = \\frac{" + n + "!}{" + (n - k) + "!}"; }
@@ -263,7 +304,10 @@
     mengen: [
       { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0 },
       { q: "Ω = {1, …, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅", "Ω"], a: 1 },
-      { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0 }
+      { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0 },
+      { q: "Würfel: Sind {1, 2} und {3, 4} komplementär?", o: ["ja", "nein"], a: 1 },
+      { q: "Würfel: Sind {1, 3, 5} und {2, 4, 6} komplementär?", o: ["ja", "nein"], a: 0 },
+      { q: "A = {a, b}, B = {b, c}, C = {a, c}. Sind sie paarweise disjunkt?", o: ["ja", "nein"], a: 1 }
     ],
     experiment: [
       { q: "Was ist ein Ereignis?", o: ["ein einzelnes Ergebnis", "eine Teilmenge von Ω", "eine Wahrscheinlichkeit"], a: 1 },
@@ -286,7 +330,8 @@
       { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2 },
       { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2 },
       { q: "Zwei Würfel, Ω = Augensumme {2, …, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1 },
-      { q: "Wie viele Möglichkeiten gibt es, 6 von 12 Aufgaben auszuwählen?", o: ["12⁶", "665 280", "924"], a: 2 }
+      { q: "3 rote und 2 grüne Kugeln: Wie viele Anordnungen gibt es?", o: ["10", "60", "120"], a: 0 },
+      { q: "Welcher R-Befehl zieht mit Zurücklegen?", o: ["sample(1:6, 3)", "sample(1:6, 3, replace = TRUE)", "choose(6, 3)"], a: 1 }
     ]
   };
   var solved = store.get("wkeit:quiz", {});
@@ -302,7 +347,7 @@
       var set = host.getAttribute("data-quiz"), qs = QUIZ[set]; if (!qs) return;
       total += qs.length;
       host.className = "widget";
-      host.innerHTML = '<div class="w-head"><h3>Quiz</h3></div><div class="quiz">' +
+      host.innerHTML = '<div class="w-head"><h3>Kurzer Check</h3><p class="w-sub">Klick auf die richtige Antwort.</p></div><div class="quiz">' +
         qs.map(function (q, i) {
           var id = set + "-" + i;
           return '<div class="q" data-id="' + id + '"><p class="q-text">' + q.q + '</p><div class="q-opts">' +
