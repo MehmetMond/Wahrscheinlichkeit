@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=3">
-<link rel="stylesheet" href="css/wkeit.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/wkeit.css?v=4">
 <script>
   try { var t = JSON.parse(localStorage.getItem("wkeit:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="js/app.js?v=3"></script>
+<script defer src="js/app.js?v=4"></script>
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -88,6 +88,7 @@
         <span class="chapter-no"><b>1</b> Mengen</span>
         <h2>Und, oder, nicht</h2>
       </div>
+      <p class="lead-s">Eine Menge fasst Elemente in geschweiften Klammern zusammen, die Reihenfolge ist egal: {1, 2} = {2, 1}. Mit Mengen beschreibst du, was beim Würfeln passieren kann.</p>
       <div class="grundformel">
         <p class="gf-title">Grundformel: Mengenoperationen</p>
         <div class="table-wrap">
@@ -149,7 +150,8 @@
         <span class="chapter-no"><b>2</b> Kartesisches Produkt</span>
         <h2>Reihenfolge zählt</h2>
       </div>
-      <p>Zweimal Münze werfen: alle Paare aus erstem und zweitem Wurf.</p>
+      <p class="lead-s">In runden Klammern, als Tupel, zählt die Reihenfolge: (K, Z) ist nicht (Z, K). Das kartesische Produkt sammelt alle solchen Paare.</p>
+      <p>Beispiel: zweimal Münze werfen.</p>
       <div class="table-wrap" style="max-width:360px">
         <table class="t prod">
           <thead><tr><th></th><th>K</th><th>Z</th></tr></thead>
@@ -171,6 +173,7 @@
         <span class="chapter-no"><b>3</b> Ereignisse</span>
         <h2>Einmal würfeln</h2>
       </div>
+      <p class="lead-s">Ein Ereignis ist eine Teilmenge von Ω. Es tritt ein, wenn das gewürfelte Ergebnis darin liegt.</p>
       <p>Die Begriffe am Würfel:</p>
       <div class="table-wrap">
         <table class="t">
@@ -203,6 +206,7 @@
         <span class="chapter-no"><b>4</b> σ-Algebra</span>
         <h2>Die Sammlung der Ereignisse</h2>
       </div>
+      <p class="lead-s">Die σ-Algebra ist die Sammlung aller Ereignisse, über die man reden will. Mit „nicht“ und „oder“ darf man sie nie verlassen, ∅ und Ω sind immer dabei.</p>
       <div class="grundformel">
         <p class="gf-title">Grundformel: drei Regeln</p>
         <div class="formula" data-tex="1.\;\; \Omega \in \mathcal{A}" data-display></div>
@@ -252,6 +256,7 @@
         <span class="chapter-no"><b>5</b> Wahrscheinlichkeitsmaß</span>
         <h2>Die Rechenregeln</h2>
       </div>
+      <p class="lead-s">P gibt jedem Ereignis eine Zahl zwischen 0 und 1. Aus drei Axiomen folgen alle Rechenregeln. Einfach addieren darfst du nur bei disjunkten Ereignissen.</p>
       <div class="grundformel">
         <p class="gf-title">Grundformel: Axiome</p>
         <div class="formula" data-tex="P(\Omega) = 1 \qquad P(A) \ge 0 \qquad P(A \cup B) = P(A) + P(B) \text{ falls } A \cap B = \emptyset" data-display></div>
@@ -275,6 +280,7 @@
         <span class="chapter-no"><b>6</b> Laplace</span>
         <h2>Günstige durch mögliche</h2>
       </div>
+      <p class="lead-s">Bei fairer Münze oder fairem Würfel ist jedes Ergebnis gleich wahrscheinlich. Dann wird Wahrscheinlichkeit zum Zählen. Achtung: Die Augensumme zweier Würfel ist kein Laplace-Experiment, die 7 kommt öfter als die 2.</p>
       <div class="grundformel">
         <p class="gf-title">Grundformel: Laplace-Wahrscheinlichkeit</p>
         <div class="formula" data-tex="P(A) = \frac{|A|}{|\Omega|}" data-display></div>
@@ -288,6 +294,7 @@
         <span class="chapter-no"><b>7</b> Kombinatorik</span>
         <h2>k aus n</h2>
       </div>
+      <p class="lead-s">Du ziehst k Elemente aus n. Zwei Fragen entscheiden die Formel: Darf sich etwas wiederholen? Kommt es auf die Reihenfolge an?</p>
       <div class="widget" id="kalk">
         <div class="w-head"><h3>Kombinatorik-Rechner</h3><p class="w-sub">Wähl Wiederholung und Reihenfolge, gib n und k ein. Das passende Feld leuchtet auf, darunter steht das Ergebnis.</p></div>
         <div class="w-controls">
@@ -342,6 +349,7 @@
         <span class="chapter-no"><b>8</b> R-Befehle</span>
         <h2>Zählen und ziehen in R</h2>
       </div>
+      <p class="lead-s">Damit rechnest du Fakultät und Binomialkoeffizient aus und spielst Zufallsexperimente in R durch.</p>
       <div class="widget">
         <div class="w-head"><h3>Die Befehle von den Folien</h3><p class="w-sub">Was nach # steht, ist ein Kommentar. Bei sample() kommt jedes Mal etwas anderes heraus.</p></div>
 <pre class="rcode"><code>factorial(6)                     # 6! = 720

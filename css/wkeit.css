@@ -117,3 +117,5 @@ table.t.prod td, table.t.prod th { text-align: center; font-family: var(--font-m
 details.more { border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); padding: 0.6rem 0.9rem; }
 details.more summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 details.more[open] summary { margin-bottom: 0.5rem; }
+
+.lead-s { max-width: 70ch; color: var(--ink-2); font-size: 1.05rem; }
