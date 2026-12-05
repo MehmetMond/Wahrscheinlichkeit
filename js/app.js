@@ -306,7 +306,7 @@
   var QUIZ = {
     mengen: [
       { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
-      { q: "Ω = {1, …, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅", "Ω"], a: 1, w: "Das Komplement ist alles aus Ω, was nicht in A liegt." },
+      { q: "Ω = {1, 2, 3, 4, 5, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅ (leere Menge)", "{1, 2, 3, 4, 5, 6}"], a: 1, w: "Das Komplement von A ist alles aus Ω = {1, 2, 3, 4, 5, 6}, was nicht in A = {2, 4, 6} liegt. Übrig bleiben 1, 3 und 5." },
       { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0, w: "Sie haben kein gemeinsames Element, ihr Durchschnitt ist ∅ (B01-probspace, Folie 12)." },
       { q: "Würfel: Sind {1, 2} und {3, 4} komplementär?", o: ["ja", "nein"], a: 1, w: "Disjunkt sind sie, aber zusammen ergeben sie nicht Ω: 5 und 6 fehlen." },
       { q: "Würfel: Sind {1, 3, 5} und {2, 4, 6} komplementär?", o: ["ja", "nein"], a: 0, w: "Disjunkt und zusammen ganz Ω: Das eine ist genau das Komplement des anderen." },
@@ -315,7 +315,7 @@
     experiment: [
       { q: "Was ist ein Ereignis?", o: ["ein einzelnes Ergebnis", "eine Teilmenge von Ω", "eine Wahrscheinlichkeit"], a: 1, w: "Ereignisse sind Teilmengen der Ergebnismenge (B01-probspace, Folie 22)." },
       { q: "Du würfelst eine 5. Ist das Ereignis {1, 3, 5} eingetreten?", o: ["ja", "nein"], a: 0, w: "Ein Ereignis tritt ein, wenn das Ergebnis in ihm liegt. Die 5 liegt in {1, 3, 5}." },
-      { q: "Welches Ereignis tritt immer ein?", o: ["∅", "Ω", "{6}"], a: 1, w: "Ω ist das sichere Ereignis, ∅ das unmögliche (B01-probspace, Folie 23)." }
+      { q: "Welches Ereignis tritt immer ein?", o: ["∅ (leere Menge)", "Ω = {1, 2, 3, 4, 5, 6}", "{6}"], a: 1, w: "Ω ist das sichere Ereignis, ∅ das unmögliche (B01-probspace, Folie 23)." }
     ],
     wkeit: [
       { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1, w: "P(nicht A) = 1 − P(A) = 0,7 (B01-probspace, Folie 31)." },
@@ -332,7 +332,7 @@
       { q: "A ist ein Ereignis, nicht ∅ und nicht Ω. Wie viele Ereignisse hat die kleinste σ-Algebra, die A enthält?", o: ["2", "4", "8"], a: 1, w: "{∅, A, nicht A, Ω} (B01-probspace, Folie 26)." },
       { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2, w: "{K, Z} × {K, Z} hat 2 · 2 = 4 Paare (B01-probspace, Folie 42)." },
       { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2, w: "3 günstige von 6 möglichen Fällen (B01-probspace, Folie 41)." },
-      { q: "Zwei Würfel, Ω = Augensumme {2, …, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1, w: "Die Summen sind nicht gleich wahrscheinlich: 7 hat 6/36, 2 nur 1/36 (B01-probspace, Folie 46)." },
+      { q: "Zwei Würfel, Ω = Augensumme {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1, w: "Die Summen sind nicht gleich wahrscheinlich: 7 hat 6/36, 2 nur 1/36 (B01-probspace, Folie 46)." },
       { q: "3 rote und 2 grüne Kugeln: Wie viele Anordnungen gibt es?", o: ["10", "60", "120"], a: 0, w: "5!/(3! · 2!) = 10. Man wählt die 3 Plätze der roten Kugeln (B02-combin, Folie 68)." },
       { q: "Welcher R-Befehl zieht mit Zurücklegen?", o: ["sample(1:6, 3)", "sample(1:6, 3, replace = TRUE)", "choose(6, 3)"], a: 1, w: "replace = TRUE heißt mit Zurücklegen (B02-combin, Folie 74)." }
     ]
