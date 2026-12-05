@@ -108,12 +108,12 @@
     ];
     var inn = function (s, x) { return s.indexOf(x) >= 0; };
     var OPS = [
-      { id: "A", html: "A", t: "A", w: "A tritt ein", f: function (a) { return a; } },
-      { id: "B", html: "B", t: "B", w: "B tritt ein", f: function (a, b) { return b; } },
-      { id: "or", html: "A ∪ B", t: "A \\cup B", w: "A oder B (oder beide)", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) || inn(b, x); }); } },
-      { id: "and", html: "A ∩ B", t: "A \\cap B", w: "A und B gleichzeitig", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && inn(b, x); }); } },
-      { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A, aber nicht B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && !inn(b, x); }); } },
-      { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B, aber nicht A", f: function (a, b) { return OM.filter(function (x) { return inn(b, x) && !inn(a, x); }); } },
+      { id: "A", html: "A", t: "A", w: "A", f: function (a) { return a; } },
+      { id: "B", html: "B", t: "B", w: "B", f: function (a, b) { return b; } },
+      { id: "or", html: "A ∪ B", t: "A \\cup B", w: "A oder B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) || inn(b, x); }); } },
+      { id: "and", html: "A ∩ B", t: "A \\cap B", w: "A und B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && inn(b, x); }); } },
+      { id: "amb", html: "A \\ B", t: "A \\setminus B", w: "A ohne B", f: function (a, b) { return OM.filter(function (x) { return inn(a, x) && !inn(b, x); }); } },
+      { id: "bma", html: "B \\ A", t: "B \\setminus A", w: "B ohne A", f: function (a, b) { return OM.filter(function (x) { return inn(b, x) && !inn(a, x); }); } },
       { id: "na", html: "nicht A", t: "\\overline{A}", w: "nicht A", f: function (a) { return OM.filter(function (x) { return !inn(a, x); }); } },
       { id: "nb", html: "nicht B", t: "\\overline{B}", w: "nicht B", f: function (a, b) { return OM.filter(function (x) { return !inn(b, x); }); } }
     ];
@@ -131,10 +131,8 @@
       tex(sp[0], "A = " + setStr(A), false);
       tex(sp[1], "B = " + setStr(B), false);
       tex(sp[2], op.t + " = " + setStr(R), false);
-      var w = "<b>" + op.w + ":</b> " + R.length + " von 6 Ergebnissen";
-      w += R.length ? ", also P = " + R.length + "/6 (Laplace, B01-probspace, Folie 37)." : ". Das ist das unmögliche Ereignis, P = 0.";
-      if (st.op === "and" && !R.length) w += " A und B sind <b>disjunkt</b>.";
-      if (st.op === "na" || st.op === "nb") w += " Probe: zusammen mit " + (st.op === "na" ? "A" : "B") + " ergibt das ganz Ω.";
+      var w = "<b>" + op.w + "</b> · P = " + R.length + "/6";
+      if (st.op === "and" && !R.length) w += " · disjunkt";
       $("#lab-words").innerHTML = w;
     }
     seg($("#lab-a"), EV, st.a, function (v) { st.a = v; draw(); });
@@ -148,12 +146,12 @@
     var box = $("#builder"); if (!box) return;
     var LBL = { "1,2,3": "A", "3": "B", "1,2,3,4,5": "Ω", "4,5": "nicht A", "1,2,4,5": "nicht B", "": "", "3,4,5": "B ∪ nicht A", "1,2": "A \\ B" };
     var ST = [
-      { t: "Vorgegeben sind A = {1, 2, 3} und B = {3}.", add: [[1, 2, 3], [3]] },
-      { t: "Regel 1: Ω = {1, 2, 3, 4, 5} muss drin sein.", add: [[1, 2, 3, 4, 5]] },
-      { t: "Regel 2: Zu jedem Ereignis das Komplement. Nicht A = {4, 5}, nicht B = {1, 2, 4, 5}, nicht Ω = ∅.", add: [[4, 5], [1, 2, 4, 5], []] },
-      { t: "Regel 3: Vereinigungen bilden. {3} ∪ {4, 5} = {3, 4, 5} ist neu.", add: [[3, 4, 5]] },
-      { t: "Regel 2 noch einmal: Das Komplement von {3, 4, 5} ist {1, 2}. Auch neu.", add: [[1, 2]] },
-      { t: "Probe: Alle weiteren Vereinigungen und Komplemente sind schon da. Fertig, das ist die kleinste σ-Algebra!", add: [] }
+      { t: "Gegeben: A, B", add: [[1, 2, 3], [3]] },
+      { t: "Regel 1: Ω", add: [[1, 2, 3, 4, 5]] },
+      { t: "Regel 2: Komplemente", add: [[4, 5], [1, 2, 4, 5], []] },
+      { t: "Regel 3: {3} ∪ {4, 5}", add: [[3, 4, 5]] },
+      { t: "Regel 2: Komplement von {3, 4, 5}", add: [[1, 2]] },
+      { t: "Fertig", add: [] }
     ];
     var i = 0;
     function draw() {
@@ -167,11 +165,11 @@
         var l = LBL[key(o.s)];
         return '<span class="set-chip' + (o.isNew ? " is-new" : "") + '">' + plainSet(o.s) + (l ? "<small>" + l + "</small>" : "") + "</span>";
       }).join("");
-      $("#b-count").textContent = all.length + (all.length === 1 ? " Ereignis" : " Ereignisse");
+      $("#b-count").textContent = String(all.length);
       $("#b-blocks").hidden = i !== ST.length - 1;
       $("#b-back").disabled = i === 0;
       $("#b-next").disabled = i === ST.length - 1;
-      if (i === ST.length - 1) toast("8 Ereignisse, fertig! Yippie!");
+      if (i === ST.length - 1) toast("Yippie!");
     }
     $("#b-next").addEventListener("click", function () { if (i < ST.length - 1) { i++; draw(); } });
     $("#b-back").addEventListener("click", function () { if (i > 0) { i--; draw(); } });
@@ -204,14 +202,14 @@
       var fb = $("#pick-fb");
       if (!miss.length && !extra.length) {
         fb.className = "feedback ok";
-        fb.textContent = "Richtig! {1} ist gegeben, Ω = {1, 2, 3} kommt aus Regel 1, die Komplemente {2, 3} und ∅ aus Regel 2. Mehr erzwingt keine Regel.";
-        toast("Richtig! Yippie!");
+        fb.textContent = "Richtig!";
+        toast("Yippie!");
       } else {
         fb.className = "feedback miss";
         var parts = [];
-        if (miss.length) parts.push(miss.length + (miss.length === 1 ? " Ereignis fehlt noch" : " Ereignisse fehlen noch") + " (denk an Regel 1 und 2)");
-        if (extra.length) parts.push(extra.length + (extra.length === 1 ? " ist zu viel" : " sind zu viel") + " (das erzwingt keine Regel)");
-        fb.textContent = parts.join(", ") + ".";
+        if (miss.length) parts.push(miss.length + " fehlt");
+        if (extra.length) parts.push(extra.length + " zu viel");
+        fb.textContent = parts.join(", ");
       }
     });
     $("#pick-reset").addEventListener("click", function () { sel = {}; $("#pick-fb").textContent = ""; draw(); });
@@ -224,12 +222,12 @@
     var box = $("#kalk"); if (!box) return;
     var st = { wdh: "1", rf: "1" };
     var EX = {
-      init: { wdh: "1", rf: "1", n: 26, k: 3, note: "Initialen aus drei Buchstaben: Buchstaben dürfen sich wiederholen, und GA ist nicht AG. Mit zwei Buchstaben kommen noch 26² = 676 dazu (Blatt 7, Aufgabe 31)." },
-      toto: { wdh: "1", rf: "1", n: 3, k: 11, note: "Fußballtoto: 11 Spiele, je Spiel 0, 1 oder 2 tippen (B02-combin, Folie 55)." },
-      pferd: { wdh: "0", rf: "1", n: 12, k: 5, note: "Pferderennen: die ersten 5 von 12 Pferden in der richtigen Reihenfolge (B02-combin, Folie 58)." },
-      lotto: { wdh: "0", rf: "0", n: 49, k: 6, note: "Lotto: 6 aus 49, keine Kugel doppelt, Reihenfolge egal (B02-combin, Folie 64)." },
-      klausur: { wdh: "0", rf: "0", n: 12, k: 6, note: "Welche 6 von 12 Aufgaben? Keine doppelt, Reihenfolge egal (Blatt 7, Aufgabe 32)." },
-      wuerfel: { wdh: "1", rf: "0", n: 6, k: 3, note: "Drei nicht unterscheidbare Würfel: Augenzahlen dürfen sich wiederholen, Reihenfolge egal (B02-combin, Folie 71)." }
+      init: { wdh: "1", rf: "1", n: 26, k: 3 },
+      toto: { wdh: "1", rf: "1", n: 3, k: 11 },
+      pferd: { wdh: "0", rf: "1", n: 12, k: 5 },
+      lotto: { wdh: "0", rf: "0", n: 49, k: 6 },
+      klausur: { wdh: "0", rf: "0", n: 12, k: 6 },
+      wuerfel: { wdh: "1", rf: "0", n: 6, k: 3 }
     };
     var note = "";
     function setSeg(id, v) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); }
@@ -237,7 +235,6 @@
       var n = parseInt($("#k-n").value, 10), k = parseInt($("#k-k").value, 10);
       $$("#k-four .cellk").forEach(function (c) { c.classList.toggle("is-on", c.getAttribute("data-c") === st.wdh + st.rf); });
       var res = $("#k-res"), calc = $("#k-calc");
-      $("#k-note").textContent = note;
       if (!(n >= 1 && n <= 200 && k >= 0 && k <= 200)) { res.textContent = "Bitte n zwischen 1 und 200 und k zwischen 0 und 200."; calc.textContent = ""; return; }
       if (st.wdh === "0" && k > n) { res.textContent = "Ohne Wiederholung geht k ≤ n."; calc.textContent = ""; return; }
       var r, t;
@@ -255,41 +252,41 @@
       b.addEventListener("click", function () {
         var e = EX[b.getAttribute("data-ex")];
         st.wdh = e.wdh; st.rf = e.rf; setSeg("k-wdh", e.wdh); setSeg("k-rf", e.rf);
-        $("#k-n").value = e.n; $("#k-k").value = e.k; note = e.note; draw();
+        $("#k-n").value = e.n; $("#k-k").value = e.k; draw();
       });
     });
-    var first = EX.init; note = first.note; setSeg("k-wdh", st.wdh); setSeg("k-rf", st.rf); draw();
+    setSeg("k-wdh", st.wdh); setSeg("k-rf", st.rf); draw();
   }
 
   /* ---------- Quiz ---------- */
   var QUIZ = {
     mengen: [
-      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
-      { q: "Ω = {1, …, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅", "Ω"], a: 1, w: "Das Komplement ist alles aus Ω, was nicht in A liegt." },
-      { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0, w: "Sie haben kein gemeinsames Element, ihr Durchschnitt ist ∅ (B01-probspace, Folie 12)." }
+      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0 },
+      { q: "Ω = {1, …, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅", "Ω"], a: 1 },
+      { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0 }
     ],
     experiment: [
-      { q: "Was ist ein Ereignis?", o: ["ein einzelnes Ergebnis", "eine Teilmenge von Ω", "eine Wahrscheinlichkeit"], a: 1, w: "Ereignisse sind Teilmengen der Ergebnismenge (B01-probspace, Folie 22)." },
-      { q: "Du würfelst eine 5. Ist das Ereignis {1, 3, 5} eingetreten?", o: ["ja", "nein"], a: 0, w: "Ein Ereignis tritt ein, wenn das Ergebnis in ihm liegt. Die 5 liegt in {1, 3, 5}." },
-      { q: "Welches Ereignis tritt immer ein?", o: ["∅", "Ω", "{6}"], a: 1, w: "Ω ist das sichere Ereignis, ∅ das unmögliche (B01-probspace, Folie 23)." }
+      { q: "Was ist ein Ereignis?", o: ["ein einzelnes Ergebnis", "eine Teilmenge von Ω", "eine Wahrscheinlichkeit"], a: 1 },
+      { q: "Du würfelst eine 5. Ist das Ereignis {1, 3, 5} eingetreten?", o: ["ja", "nein"], a: 0 },
+      { q: "Welches Ereignis tritt immer ein?", o: ["∅", "Ω", "{6}"], a: 1 }
     ],
     wkeit: [
-      { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1, w: "P(nicht A) = 1 − P(A) = 0,7 (B01-probspace, Folie 31)." },
-      { q: "P(A) = 0,5, P(B) = 0,4, P(A ∩ B) = 0,2. Wie groß ist P(A ∪ B)?", o: ["0,9", "0,7", "0,2"], a: 1, w: "0,5 + 0,4 − 0,2 = 0,7. Der gemeinsame Teil darf nur einmal zählen (Folie 34)." },
-      { q: "Wann darfst du P(A ∪ B) = P(A) + P(B) rechnen?", o: ["immer", "nur wenn A und B disjunkt sind", "nie"], a: 1, w: "Das ist die Additivität. Sie gilt für disjunkte Ereignisse (B01-probspace, Folie 29)." }
+      { q: "P(A) = 0,3. Wie groß ist P(nicht A)?", o: ["0,3", "0,7", "1,3"], a: 1 },
+      { q: "P(A) = 0,5, P(B) = 0,4, P(A ∩ B) = 0,2. Wie groß ist P(A ∪ B)?", o: ["0,9", "0,7", "0,2"], a: 1 },
+      { q: "Wann darfst du P(A ∪ B) = P(A) + P(B) rechnen?", o: ["immer", "nur wenn A und B disjunkt sind", "nie"], a: 1 }
     ],
     kombi: [
-      { q: "Lotto 6 aus 49: Welcher Fall ist das?", o: ["mit Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge egal"], a: 2, w: "Keine Kugel kommt zweimal, und die Reihenfolge der Ziehung ist egal: Binomialkoeffizient (B02-combin, Folie 64)." },
-      { q: "50 Personen geben sich alle die Hand. Wie oft werden Hände geschüttelt?", o: ["2500", "2450", "1225"], a: 2, w: "Jedes Paar einmal, Reihenfolge egal: 50 über 2 = 50 · 49 / 2 = 1225 (B02-combin, Folie 66)." },
-      { q: "Wie viel ist 0! ?", o: ["0", "1"], a: 1, w: "0! = 1 ist so festgelegt, damit n!/(n − n)! = n! stimmt (B02-combin, Folie 57 und 59)." }
+      { q: "Lotto 6 aus 49: Welcher Fall ist das?", o: ["mit Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge wichtig", "ohne Wiederholung, Reihenfolge egal"], a: 2 },
+      { q: "50 Personen geben sich alle die Hand. Wie oft werden Hände geschüttelt?", o: ["2500", "2450", "1225"], a: 2 },
+      { q: "Wie viel ist 0! ?", o: ["0", "1"], a: 1 }
     ],
     final: [
-      { q: "Woraus besteht ein Wahrscheinlichkeitsraum?", o: ["Mittelwert, Varianz, n", "Ergebnismenge, σ-Algebra, Wahrscheinlichkeitsmaß", "A, B und C"], a: 1, w: "⟨Ω, 𝒜, P⟩ (B01-probspace, Folie 17 und 30)." },
-      { q: "A ist ein Ereignis, nicht ∅ und nicht Ω. Wie viele Ereignisse hat die kleinste σ-Algebra, die A enthält?", o: ["2", "4", "8"], a: 1, w: "{∅, A, nicht A, Ω} (B01-probspace, Folie 26)." },
-      { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2, w: "{K, Z} × {K, Z} hat 2 · 2 = 4 Paare (B01-probspace, Folie 42)." },
-      { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2, w: "3 günstige von 6 möglichen Fällen (B01-probspace, Folie 41)." },
-      { q: "Zwei Würfel, Ω = Augensumme {2, …, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1, w: "Die Summen sind nicht gleich wahrscheinlich: 7 hat 6/36, 2 nur 1/36 (B01-probspace, Folie 46)." },
-      { q: "Wie viele Möglichkeiten gibt es, 6 von 12 Aufgaben auszuwählen?", o: ["12⁶", "665 280", "924"], a: 2, w: "Ohne Wiederholung, Reihenfolge egal: 12 über 6 = 924 (Blatt 7, Aufgabe 32)." }
+      { q: "Woraus besteht ein Wahrscheinlichkeitsraum?", o: ["Mittelwert, Varianz, n", "Ergebnismenge, σ-Algebra, Wahrscheinlichkeitsmaß", "A, B und C"], a: 1 },
+      { q: "A ist ein Ereignis, nicht ∅ und nicht Ω. Wie viele Ereignisse hat die kleinste σ-Algebra, die A enthält?", o: ["2", "4", "8"], a: 1 },
+      { q: "Zweimal eine Münze werfen. Wie viele Ergebnisse hat Ω?", o: ["2", "3", "4"], a: 2 },
+      { q: "Fairer Würfel: Wie groß ist P(gerade Zahl)?", o: ["1/6", "1/3", "1/2"], a: 2 },
+      { q: "Zwei Würfel, Ω = Augensumme {2, …, 12}. Ist das ein Laplace-Experiment?", o: ["ja", "nein"], a: 1 },
+      { q: "Wie viele Möglichkeiten gibt es, 6 von 12 Aufgaben auszuwählen?", o: ["12⁶", "665 280", "924"], a: 2 }
     ]
   };
   var solved = store.get("wkeit:quiz", {});
@@ -305,7 +302,7 @@
       var set = host.getAttribute("data-quiz"), qs = QUIZ[set]; if (!qs) return;
       total += qs.length;
       host.className = "widget";
-      host.innerHTML = '<div class="w-head"><h3>' + (set === "final" ? "Sechs Fragen quer durch" : "Kurz geprüft") + ' <span class="w-badge">Quiz</span></h3></div><div class="quiz">' +
+      host.innerHTML = '<div class="w-head"><h3>Quiz</h3></div><div class="quiz">' +
         qs.map(function (q, i) {
           var id = set + "-" + i;
           return '<div class="q" data-id="' + id + '"><p class="q-text">' + q.q + '</p><div class="q-opts">' +
@@ -316,7 +313,7 @@
         var q = qs[i], id = qel.getAttribute("data-id");
         function showRight() {
           $$("button", qel).forEach(function (b) { if (+b.getAttribute("data-j") === q.a) b.classList.add("is-ok"); });
-          var why = $(".q-why", qel); why.textContent = "Richtig! " + q.w; why.hidden = false;
+          var why = $(".q-why", qel); why.textContent = "Richtig!"; why.hidden = false;
         }
         if (solved[id]) showRight();
         $$("button", qel).forEach(function (b) {
@@ -329,7 +326,7 @@
               }
             } else {
               b.classList.add("is-miss");
-              var why = $(".q-why", qel); why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
+              var why = $(".q-why", qel); why.textContent = "Nochmal."; why.hidden = false;
             }
           });
         });
