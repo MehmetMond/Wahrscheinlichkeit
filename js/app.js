@@ -165,7 +165,7 @@
   /* ---------- σ-Algebra Schritt für Schritt ---------- */
   function initBuilder() {
     var box = $("#builder"); if (!box) return;
-    var LBL = { "1,2,3,4": "A", "1,2": "B", "1,2,3,4,5,6": "Ω", "5,6": "nicht A", "3,4,5,6": "nicht B", "": "", "1,2,5,6": "B ∪ nicht A", "3,4": "A \\ B" };
+    var LBL = { "1,2,3,4": "A", "1,2": "B", "1,2,3,4,5,6": "Ω", "5,6": "nicht A", "3,4,5,6": "nicht B", "": "leere Menge", "1,2,5,6": "B ∪ nicht A", "3,4": "A \\ B" };
     var ST = [
       { t: "Vorgegeben sind A = {1, 2, 3, 4} und B = {1, 2}.", add: [[1, 2, 3, 4], [1, 2]] },
       { t: "Regel 1: Ω = {1, 2, 3, 4, 5, 6} muss drin sein.", add: [[1, 2, 3, 4, 5, 6]] },
@@ -305,7 +305,7 @@
   /* ---------- Quiz ---------- */
   var QUIZ = {
     mengen: [
-      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
+      { q: "A = {1, 2, 3} und B = {3, 4}. Was ist A ∩ B?", o: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "∅ (leere Menge)"], a: 0, w: "∩ heißt „und“: Nur die 3 liegt in beiden Mengen." },
       { q: "Ω = {1, 2, 3, 4, 5, 6} und A = {2, 4, 6}. Was ist das Komplement von A?", o: ["{2, 4, 6}", "{1, 3, 5}", "∅ (leere Menge)", "{1, 2, 3, 4, 5, 6}"], a: 1, w: "Das Komplement von A ist alles aus Ω = {1, 2, 3, 4, 5, 6}, was nicht in A = {2, 4, 6} liegt. Übrig bleiben 1, 3 und 5." },
       { q: "Sind {1, 2} und {3, 4} disjunkt?", o: ["ja", "nein"], a: 0, w: "Sie haben kein gemeinsames Element, ihr Durchschnitt ist ∅ (B01-probspace, Folie 12)." },
       { q: "Würfel: Sind {1, 2} und {3, 4} komplementär?", o: ["ja", "nein"], a: 1, w: "Disjunkt sind sie, aber zusammen ergeben sie nicht Ω: 5 und 6 fehlen." },
