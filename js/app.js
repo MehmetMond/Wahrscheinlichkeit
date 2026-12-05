@@ -345,40 +345,101 @@
     var r = $("[data-progress-ring]"); if (r) r.style.setProperty("--p", total ? n / total : 0);
     return n;
   }
-  function initQuiz() {
-    $$("[data-quiz]").forEach(function (host) {
-      var set = host.getAttribute("data-quiz"), qs = QUIZ[set]; if (!qs) return;
-      total += qs.length;
-      host.className = "widget";
-      host.innerHTML = '<div class="w-head"><h3>' + (set === "final" ? "Quer durch alle Kapitel" : "Kurz geprüft") + ' <span class="w-badge">Quiz</span></h3></div><div class="quiz">' +
-        qs.map(function (q, i) {
-          var id = set + "-" + i;
-          return '<div class="q" data-id="' + id + '"><p class="q-text">' + q.q + '</p><div class="q-opts">' +
-            q.o.map(function (o, j) { return '<button type="button" class="chip" data-j="' + j + '">' + o + "</button>"; }).join("") +
-            '</div><p class="q-why" hidden></p></div>';
-        }).join("") + "</div>";
-      $$(".q", host).forEach(function (qel, i) {
-        var q = qs[i], id = qel.getAttribute("data-id");
-        function showRight() {
-          $$("button", qel).forEach(function (b) { if (+b.getAttribute("data-j") === q.a) b.classList.add("is-ok"); });
-          var why = $(".q-why", qel); why.textContent = "Richtig! " + q.w; why.hidden = false;
-        }
-        if (solved[id]) showRight();
-        $$("button", qel).forEach(function (b) {
-          b.addEventListener("click", function () {
-            if (+b.getAttribute("data-j") === q.a) {
-              showRight();
-              if (!solved[id]) {
-                solved[id] = true; store.set("wkeit:quiz", solved);
-                if (progress() === total) toast("Alle Fragen richtig! Yippie!!");
-              }
-            } else {
-              b.classList.add("is-miss");
-              var why = $(".q-why", qel); why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
+  /* ---------- Animationen: Konfetti, Hüpfen, Wackeln ---------- */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function replay(el, cls) {
+    if (!el || reduceMotion) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
+  function celebrate(originEl, many) {
+    if (reduceMotion) return;
+    var r = originEl ? originEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var cs = getComputedStyle(document.documentElement);
+    var colors = ["--c-mod", "--c-med", "--c-mean", "--c-q", "--accent"].map(function (v) { return cs.getPropertyValue(v).trim() || "#888"; });
+    var c = document.createElement("canvas");
+    c.className = "confetti"; c.width = innerWidth; c.height = innerHeight;
+    document.body.appendChild(c);
+    var ctx = c.getContext("2d"), parts = [], N = many ? 160 : 60;
+    for (var i = 0; i < N; i++) {
+      var a = Math.random() * Math.PI * 2, s = 3 + Math.random() * (many ? 9 : 6);
+      parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, w: 4 + Math.random() * 5, h: 6 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, col: colors[i % colors.length], life: 1 });
+    }
+    var t0 = performance.now(), last = t0;
+    (function frame(t) {
+      var dt = Math.min(32, t - last) / 16; last = t;
+      ctx.clearRect(0, 0, c.width, c.height);
+      parts.forEach(function (p) {
+        p.vy += 0.25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= 0.012 * dt;
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (t - t0 < 1600) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+
+  function renderQuiz(host) {
+    var set = host.getAttribute("data-quiz"), qs = QUIZ[set];
+    host.className = "widget";
+    host.innerHTML = '<div class="w-head"><h3>' + (set === "final" ? "Quer durch alle Kapitel" : "Kurz geprüft") + ' <span class="w-badge">Quiz</span></h3></div><div class="quiz">' +
+      qs.map(function (q, i) {
+        var id = set + "-" + i;
+        return '<div class="q" data-id="' + id + '"><p class="q-text">' + q.q + '</p><div class="q-opts">' +
+          q.o.map(function (o, j) { return '<button type="button" class="chip" data-j="' + j + '">' + o + "</button>"; }).join("") +
+          '</div><p class="q-why" hidden></p></div>';
+      }).join("") + '</div><div class="chapter-foot">' +
+      '<button type="button" class="btn btn-sm btn-ghost" data-reset>↺ Fragen zurücksetzen</button>' +
+      (set === "final" ? '<button type="button" class="btn btn-sm btn-ghost" data-reset-all>↺ Ganze Seite zurücksetzen</button>' : "") +
+      '<span class="small muted" data-score></span></div>';
+    function score() {
+      var n = qs.filter(function (q, i) { return solved[set + "-" + i]; }).length;
+      $("[data-score]", host).textContent = n + " von " + qs.length + " richtig";
+      return n;
+    }
+    $$(".q", host).forEach(function (qel, i) {
+      var q = qs[i], id = qel.getAttribute("data-id");
+      function showRight() {
+        $$("button", qel).forEach(function (b) { if (+b.getAttribute("data-j") === q.a) b.classList.add("is-ok"); });
+        var why = $(".q-why", qel); why.textContent = "Richtig! " + q.w; why.hidden = false;
+      }
+      if (solved[id]) showRight();
+      $$("button", qel).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var why = $(".q-why", qel);
+          if (+b.getAttribute("data-j") === q.a) {
+            showRight();
+            replay(b, "pop"); replay(why, "fade-in");
+            if (!solved[id]) {
+              solved[id] = true; store.set("wkeit:quiz", solved);
+              var all = progress() === total, block = score() === qs.length;
+              celebrate(b, all || block);
+              if (all) toast("Alle Fragen richtig! Yippie!!");
+              else if (block) toast("Alle Fragen hier richtig! Yippie!");
             }
-          });
+          } else {
+            b.classList.add("is-miss"); replay(b, "shake");
+            why.textContent = "Noch nicht. Probier eine andere Antwort."; why.hidden = false;
+          }
         });
       });
+    });
+    $("[data-reset]", host).addEventListener("click", function () {
+      qs.forEach(function (q, i) { delete solved[set + "-" + i]; });
+      store.set("wkeit:quiz", solved); renderQuiz(host); progress();
+    });
+    var ra = $("[data-reset-all]", host);
+    if (ra) ra.addEventListener("click", function () {
+      solved = {}; store.set("wkeit:quiz", solved);
+      $$("[data-quiz]").forEach(function (h) { if (QUIZ[h.getAttribute("data-quiz")]) renderQuiz(h); });
+      progress(); toast("Alle Fragen zurückgesetzt.");
+    });
+    score();
+  }
+  function initQuiz() {
+    $$("[data-quiz]").forEach(function (host) {
+      var qs = QUIZ[host.getAttribute("data-quiz")]; if (!qs) return;
+      total += qs.length;
+      renderQuiz(host);
     });
     progress();
   }
