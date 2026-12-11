@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="css/style.css?v=12">
-<link rel="stylesheet" href="css/wkeit.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/wkeit.css?v=13">
 <script>
   /* Theme vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
   try { var t = JSON.parse(localStorage.getItem("wkeit:theme")); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="js/app.js?v=12"></script>
+<script defer src="js/app.js?v=13"></script>
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -425,7 +425,7 @@
           <span class="hd corner"></span><span class="hd">Permutation (Reihenfolge wichtig)</span><span class="hd">Kombination (Reihenfolge egal)</span>
           <span class="hd rowhd">mit Wiederholung</span>
           <div class="cellk" data-c="11"><span class="nm">Folie 54</span><div class="formula" data-tex="n^k"></div></div>
-          <div class="cellk" data-c="10"><span class="nm">Folie 70 · k Kugeln und n − 1 Trennstriche</span><div class="formula" data-tex="\binom{n-1+k}{k}"></div></div>
+          <div class="cellk" data-c="10"><span class="nm">Folie 70 · k Kugeln und n − 1 Trennstriche</span><div class="formula" data-tex="\binom{n-1+k}{k} = \frac{(n-1+k)!}{k!\,(n-1)!}"></div></div>
           <span class="hd rowhd">ohne Wiederholung</span>
           <div class="cellk" data-c="01"><span class="nm">Folie 57</span><div class="formula" data-tex="\frac{n!}{(n-k)!}"></div></div>
           <div class="cellk" data-c="00"><span class="nm">Folie 63 · Binomialkoeffizient</span><div class="formula" data-tex="\binom{n}{k} = \frac{n!}{k!\,(n-k)!}"></div></div>
@@ -433,6 +433,7 @@
         <div class="w-out">
           <div class="formula" id="k-calc"></div>
           <p class="big-result" id="k-res" aria-live="polite"></p>
+          <ol class="steps k-steps" id="k-steps"></ol>
           <p class="small muted" id="k-note"></p>
           <div id="k-enum"></div>
         </div>
@@ -445,7 +446,24 @@
           <button class="chip" type="button" data-ex="hand">Handschlag (Folie 66)</button>
           <button class="chip" type="button" data-ex="kugeln">3 rot, 2 grün (Folie 68)</button>
           <button class="chip" type="button" data-ex="wuerfel">3 Würfel (Folie 71)</button>
+          <button class="chip" type="button" data-ex="wuerfel6">6 Würfel (Übung 8)</button>
         </div>
+      </div>
+
+      <div class="callout callout-tip">
+        <p class="callout-title">So rechnest du die runde Klammer („oben über unten“) immer aus</p>
+        <p>Egal ob du rechts unten bei <span class="tex" data-tex="\binom{n}{k}"></span> oder rechts oben bei <span class="tex" data-tex="\binom{n-1+k}{k}"></span> landest: Die große runde Klammer ist <b>immer dasselbe Rechenzeichen</b> (Binomialkoeffizient, Folie 63) und wird immer nach derselben Regel aufgelöst:</p>
+        <div class="formula" data-tex="\binom{\text{oben}}{\text{unten}} = \frac{\text{oben}!}{\text{unten}! \cdot (\text{oben} - \text{unten})!} = \frac{\overbrace{\text{oben} \cdot (\text{oben}-1) \cdots}^{\text{unten-viele Zahlen rückwärts}}}{\text{unten} \cdot (\text{unten}-1) \cdots 1}" data-display></div>
+        <p><b>Beispiel mit 6 gleichen Würfeln</b> (<i>n</i> = 6 Augenzahlen, <i>k</i> = 6 Würfel, mit Wiederholung, Reihenfolge egal):</p>
+        <ol class="steps">
+          <li><div><b>Zuerst oben zusammenrechnen:</b> <span class="tex" data-tex="n - 1 + k = 6 - 1 + 6 = 11"></span>. Deine Klammer heißt jetzt <span class="tex" data-tex="\binom{11}{6}"></span> (<b>oben = 11</b>, <b>unten = 6</b>).</div></li>
+          <li><div><b>In die Klammer-Regel einsetzen:</b> Unten steht <span class="tex" data-tex="6! \cdot (11 - 6)! = 6! \cdot 5!"></span>, also insgesamt <span class="tex" data-tex="\frac{11!}{6!\,5!}"></span>. Daher kommt die <b>5!</b> (sie gehört zu den <span class="tex" data-tex="n - 1 = 5"></span> Trennstrichen).</div></li>
+          <li><div><b>Schnell ohne riesige Fakultäten kürzen:</b> Schreib unten von 6 bis 1 runter und oben genauso 6 Zahlen ab 11 rückwärts: <span class="tex" data-tex="\frac{11 \cdot 10 \cdot 9 \cdot 8 \cdot 7 \cdot 6}{6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1} = 462"></span>.</div></li>
+        </ol>
+      </div>
+      <div class="callout callout-trap">
+        <p class="callout-title">Falle bei „mit Wiederholung, Reihenfolge egal“</p>
+        <p>Rechne bei <span class="tex" data-tex="\binom{n-1+k}{k}"></span> <b>nicht</b> mit <span class="tex" data-tex="(n - k)!"></span>! Bei <i>n</i> = 6 und <i>k</i> = 6 wäre <span class="tex" data-tex="6 - 6 = 0"></span>, aber in deiner Klammer <span class="tex" data-tex="\binom{11}{6}"></span> steht oben jetzt die <b>11</b>, nicht die 6. Du ziehst immer <b>oben minus unten</b> ab: <span class="tex" data-tex="11 - 6 = 5"></span>, also steht im Nenner <span class="tex" data-tex="5!"></span>.</p>
       </div>
 
       <div class="grundformel">

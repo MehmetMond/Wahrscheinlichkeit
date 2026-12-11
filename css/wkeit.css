@@ -94,14 +94,17 @@ table.t.prod td, table.t.prod th { text-align: center; font-family: var(--font-m
 /* ---------- Kombinatorik ---------- */
 .four { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .four .hd { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--muted); padding: 0.35rem 0.5rem; display: flex; align-items: end; }
-.four .cellk { border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--surface); padding: 0.6rem 0.7rem; display: grid; gap: 0.15rem; min-height: 92px; align-content: center; transition: background 200ms ease, border-color 200ms ease; }
+.four .cellk { border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--surface); padding: 0.6rem 0.7rem; display: grid; gap: 0.15rem; min-height: 92px; align-content: center; cursor: pointer; transition: background 200ms ease, border-color 200ms ease; }
+.four .cellk:hover { border-color: var(--c-mod); }
 .four .cellk .nm { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; color: var(--ink-2); }
 .four .cellk.is-on { border-color: var(--c-mod); background: var(--c-mod-soft); box-shadow: 0 4px 0 var(--c-mod); }
 .four .cellk.is-on .nm { color: var(--c-mod-ink); }
-.four .cellk .formula { padding: 0.15rem 0; text-align: left; overflow: visible; }
-.four .cellk .formula .katex { font-size: 1.2em; }
+.four .cellk .formula { padding: 0.15rem 0; text-align: left; overflow-x: auto; }
+.four .cellk .formula .katex { font-size: 1.15em; }
+.k-steps { background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--r); padding: 0.75rem 0.9rem; font-size: 0.95rem; }
+.k-steps b { color: var(--ink); }
 .big-result { font-family: var(--font-math); font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.1; color: var(--c-mod-ink); overflow-wrap: anywhere; }
-@media (max-width: 560px) { .four { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .four .rowhd { grid-column: 1 / -1; } .four .corner { display: none; } }
+@media (max-width: 620px) { .four { grid-template-columns: minmax(0, 1fr); } .four .rowhd { grid-column: 1 / -1; } .four .corner { display: none; } }
 
 /* ---------- Quiz ---------- */
 .quiz { display: grid; gap: 1rem; }

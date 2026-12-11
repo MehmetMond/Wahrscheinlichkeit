@@ -339,8 +339,14 @@
       lotto: { wdh: "0", rf: "0", n: 49, k: 6, note: "Lotto: 6 aus 49, keine Kugel doppelt, Reihenfolge egal (B02-combin, Folie 64)." },
       hand: { wdh: "0", rf: "0", n: 50, k: 2, note: "50 Personen geben sich die Hand: jedes Paar einmal, Reihenfolge egal (B02-combin, Folie 66)." },
       kugeln: { wdh: "0", rf: "0", n: 5, k: 3, note: "3 rote und 2 grüne Kugeln anordnen: Man wählt die 3 Plätze der roten Kugeln aus 5 (B02-combin, Folie 68)." },
-      wuerfel: { wdh: "1", rf: "0", n: 6, k: 3, note: "Drei nicht unterscheidbare Würfel: Augenzahlen dürfen sich wiederholen, Reihenfolge egal (B02-combin, Folie 71)." }
+      wuerfel: { wdh: "1", rf: "0", n: 6, k: 3, note: "Drei nicht unterscheidbare Würfel: n = 6 Augenzahlen, k = 3 Würfel. Mit Wiederholung, Reihenfolge egal (B02-combin, Folie 71)." },
+      wuerfel6: { wdh: "1", rf: "0", n: 6, k: 6, note: "Sechs nicht unterscheidbare Würfel (Übungsblatt 8, Aufgabe 36 a): Erst oben 6 − 1 + 6 = 11 rechnen, dann 11 über 6 mit 11 − 6 = 5 → daher kommt die 5! im Nenner." }
     };
+    function falling(top, cnt) {
+      var a = [];
+      for (var i = 0; i < cnt; i++) a.push(top - i);
+      return a.join(" \\cdot ");
+    }
     /* Alle Auswahlen auflisten (nur bei kleinen n, k), Schreibweise wie Folie 53 */
     function listAll(n, k, wdh, rf) {
       var L = "abcdefgh".split("").slice(0, n), out = [];
@@ -359,9 +365,9 @@
     function draw() {
       var n = parseInt($("#k-n").value, 10), k = parseInt($("#k-k").value, 10);
       $$("#k-four .cellk").forEach(function (c) { c.classList.toggle("is-on", c.getAttribute("data-c") === st.wdh + st.rf); });
-      var res = $("#k-res"), calc = $("#k-calc"), en = $("#k-enum");
+      var res = $("#k-res"), calc = $("#k-calc"), en = $("#k-enum"), stEl = $("#k-steps");
       $("#k-note").textContent = note;
-      en.innerHTML = "";
+      en.innerHTML = ""; if (stEl) { stEl.innerHTML = ""; stEl.hidden = true; }
       if (!(n >= 1 && n <= 200 && k >= 0 && k <= 200)) { res.textContent = "Bitte n zwischen 1 und 200 und k zwischen 0 und 200."; calc.textContent = ""; return; }
       if (st.wdh === "0" && k > n) { res.textContent = "Ohne Wiederholung geht k ≤ n."; calc.textContent = ""; return; }
       if (n <= 8 && k >= 1 && k <= 4) {
@@ -371,16 +377,66 @@
             '<div class="enum">' + items.map(function (x) { return '<span class="set-chip">' + x + "</span>"; }).join("") + "</div>";
         }
       }
-      var r, t;
-      if (st.wdh === "1" && st.rf === "1") { r = BigInt(n) ** BigInt(k); t = n + "^{" + k + "}"; }
-      else if (st.wdh === "0" && st.rf === "1") { r = fact(n) / fact(n - k); t = "\\frac{" + n + "!}{(" + n + "-" + k + ")!} = \\frac{" + n + "!}{" + (n - k) + "!}"; }
-      else if (st.wdh === "0" && st.rf === "0") { r = fact(n) / (fact(k) * fact(n - k)); t = "\\binom{" + n + "}{" + k + "} = \\frac{" + n + "!}{" + k + "!\\," + (n - k) + "!}"; }
-      else { r = fact(n - 1 + k) / (fact(k) * fact(n - 1)); t = "\\binom{" + n + "-1+" + k + "}{" + k + "} = \\binom{" + (n - 1 + k) + "}{" + k + "}"; }
-      tex(calc, t + " =", true);
-      res.textContent = r.toLocaleString("de-DE") + (r === 1n ? " Möglichkeit" : " Möglichkeiten");
+      var r, t, how = [], rStr;
+      if (st.wdh === "1" && st.rf === "1") {
+        r = BigInt(n) ** BigInt(k);
+        rStr = r.toLocaleString("de-DE");
+        var prodStr = k >= 2 && k <= 7 ? " = " + Array(k + 1).join(n + " ").trim().split(" ").join(" \\cdot ") : "";
+        t = n + "^{" + k + "}" + prodStr;
+        how = [
+          "<b>Mit Wiederholung, Reihenfolge wichtig:</b> Für jeden der <i>k</i> = " + k + " Plätze stehen wieder alle <i>n</i> = " + n + " Elemente zur Wahl.",
+          "<b>Potenzieren:</b> " + (k === 0 ? n + "⁰ = 1." : "Du nimmst " + n + " genau " + k + "-mal mit sich selbst mal → <b>" + rStr + "</b>.")
+        ];
+      } else if (st.wdh === "0" && st.rf === "1") {
+        var d01 = n - k;
+        r = fact(n) / fact(d01);
+        rStr = r.toLocaleString("de-DE");
+        var fall01 = k >= 1 && k <= 7 ? " = " + falling(n, k) : "";
+        t = "\\frac{" + n + "!}{(" + n + "-" + k + ")!} = \\frac{" + n + "!}{" + d01 + "!}" + fall01;
+        how = [
+          "<b>Ohne Wiederholung, Reihenfolge wichtig:</b> In <code>n! / (n − k)!</code> einsetzen gibt unten <code>(" + n + " − " + k + ")! = " + d01 + "!</code>.",
+          "<b>Wegkürzen:</b> " + (k === 0 ? "<code>" + n + "! / " + n + "! = 1</code>." : "Alles von " + d01 + " abwärts kürzt sich weg – es bleiben die <i>k</i> = " + k + " Faktoren ab " + n + " rückwärts übrig → <b>" + rStr + "</b>.")
+        ];
+      } else if (st.wdh === "0" && st.rf === "0") {
+        var d00 = n - k;
+        r = fact(n) / (fact(k) * fact(d00));
+        rStr = r.toLocaleString("de-DE");
+        var fall00 = k >= 1 && k <= 7 ? " = \\frac{" + falling(n, k) + "}{" + falling(k, k) + "}" : "";
+        t = "\\binom{" + n + "}{" + k + "} = \\frac{" + n + "!}{" + k + "!\\,(" + n + "-" + k + ")!} = \\frac{" + n + "!}{" + k + "!\\," + d00 + "!}" + fall00;
+        how = [
+          "<b>Klammer aufstellen („" + n + " über " + k + "“):</b> Oben steht <i>n</i> = " + n + ", unten steht <i>k</i> = " + k + ".",
+          "<b>Klammer mit Fakultäten auflösen:</b> Unten steht <code>k! · (oben − unten)! = " + k + "! · (" + n + " − " + k + ")! = " + k + "! · " + d00 + "!</code>.",
+          "<b>Kürzen &amp; ausrechnen:</b> " + (k === 0 ? "Wegen <code>0! = 1</code> kürzt sich <code>" + n + "! / " + n + "!</code> zu <b>1</b>." : "<code>" + d00 + "!</code> kürzt sich gegen <code>" + n + "!</code> weg (oder kurz: oben " + k + " Zahlen ab " + n + " rückwärts, unten durch <code>" + k + "!</code> teilen) → <b>" + rStr + "</b>.")
+        ];
+      } else {
+        var top10 = n - 1 + k, d10 = n - 1;
+        r = fact(top10) / (fact(k) * fact(d10));
+        rStr = r.toLocaleString("de-DE");
+        var fall10 = k >= 1 && k <= 7 ? " = \\frac{" + falling(top10, k) + "}{" + falling(k, k) + "}" : "";
+        t = "\\binom{" + n + "-1+" + k + "}{" + k + "} = \\binom{" + top10 + "}{" + k + "} = \\frac{" + top10 + "!}{" + k + "!\\,(" + top10 + "-" + k + ")!} = \\frac{" + top10 + "!}{" + k + "!\\," + d10 + "!}" + fall10;
+        how = [
+          "<b>Zuerst oben zusammenrechnen:</b> <code>n − 1 + k = " + n + " − 1 + " + k + " = " + top10 + "</code> (das sind <i>k</i> = " + k + " Ziehungen plus <i>n</i> − 1 = " + d10 + " Trennstriche). Deine Klammer heißt jetzt <b>„" + top10 + " über " + k + "“</b> (oben = <b>" + top10 + "</b>, unten = <b>" + k + "</b>).",
+          "<b>Jetzt die Klammer mit Fakultäten auflösen:</b> Regel <code>oben! / (unten! · (oben − unten)!)</code> anwenden → unten steht <code>" + k + "! · (" + top10 + " − " + k + ")! = " + k + "! · " + d10 + "!</code>. <i>(Achtung: <b>oben minus unten</b> = " + top10 + " − " + k + " = " + d10 + " rechnen, nicht " + n + " − " + k + "!)</i>",
+          "<b>Kürzen &amp; ausrechnen:</b> " + (k === 0 ? "Wegen <code>0! = 1</code> ergibt sich <b>1</b>." : "Oben " + k + " Zahlen ab " + top10 + " rückwärts malnehmen und unten durch <code>" + k + "!</code> teilen → <b>" + rStr + "</b>.")
+        ];
+      }
+      var rTex = rStr.replace(/\./g, "\\,");
+      tex(calc, t + " = " + rTex, true);
+      res.textContent = rStr + (r === 1n ? " Möglichkeit" : " Möglichkeiten");
+      if (stEl && how.length) {
+        stEl.innerHTML = how.map(function (h) { return "<li><div>" + h + "</div></li>"; }).join("");
+        stEl.hidden = false;
+      }
     }
     $$("#k-wdh button").forEach(function (b) { b.addEventListener("click", function () { st.wdh = b.getAttribute("data-v"); setSeg("k-wdh", st.wdh); note = ""; draw(); }); });
     $$("#k-rf button").forEach(function (b) { b.addEventListener("click", function () { st.rf = b.getAttribute("data-v"); setSeg("k-rf", st.rf); note = ""; draw(); }); });
+    $$("#k-four .cellk").forEach(function (c) {
+      c.addEventListener("click", function () {
+        var code = c.getAttribute("data-c");
+        st.wdh = code.charAt(0); st.rf = code.charAt(1);
+        setSeg("k-wdh", st.wdh); setSeg("k-rf", st.rf); note = ""; draw();
+      });
+    });
     ["#k-n", "#k-k"].forEach(function (s) { $(s).addEventListener("input", function () { note = ""; draw(); }); });
     $$("[data-ex]", box).forEach(function (b) {
       b.addEventListener("click", function () {
